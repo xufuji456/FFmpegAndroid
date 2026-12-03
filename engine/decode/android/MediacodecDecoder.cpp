@@ -92,7 +92,19 @@ int MediaCodecVideoDecoder::feedDecoder(const AVPacket *pkt) {
         bDrainState = true;
     }
 
-    memcpy(buf, pkt->data, pkt->size);
+    size_t size = pkt->size > 0 ? static_cast<size_t>(pkt->size) : 0;
+    if (size > buf_size) {
+        NEXT_LOGE(MEDIACODEC_TAG, "packet too large: %d > %d\n", size, buf_size);
+        size = buf_size;
+    }
+    if (size > 0 && pkt->data) {
+        memcpy(buf, pkt->data, size);
+        // MediaCodec accepts Annex-B (start code) bitstream
+        if (!mCodecContext.is_annexb) {
+            H2645ConvertState state = {0, 0};
+            convert_h2645_to_annexb(buf, size, mCodecContext.nal_size, &state);
+        }
+    }
 
     int64_t pts = pkt->pts;
     if (pts == AV_NOPTS_VALUE && pkt->dts != AV_NOPTS_VALUE) {
@@ -105,7 +117,7 @@ int MediaCodecVideoDecoder::feedDecoder(const AVPacket *pkt) {
     }
 
     auto status = AMediaCodec_queueInputBuffer(
-            mMediaCodec.get(), buf_idx, 0, pkt->size, pts,
+            mMediaCodec.get(), buf_idx, 0, size, pts,
             bDrainState ? AMEDIACODEC_BUFFER_FLAG_END_OF_STREAM : 0);
     if (status != AMEDIA_OK) {
         NEXT_LOGE(MEDIACODEC_TAG, "queue input buffer error: %d\n",
@@ -170,6 +182,10 @@ int MediaCodecVideoDecoder::drainDecoder() {
             NEXT_LOGI(MEDIACODEC_TAG, "output format changed to %s\n",
                     AMediaFormat_toString(format));
             AMediaFormat_delete(format);
+        } else if (index == AMEDIACODEC_INFO_TRY_AGAIN_LATER) {
+            if (bDrainState) {
+                return ERROR_PLAYER_EOF;
+            }
         } else {
             NEXT_LOGE(MEDIACODEC_TAG, "unexpected info code: %zd\n", index);
             if (bDrainState) {
