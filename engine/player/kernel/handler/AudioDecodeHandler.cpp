@@ -104,7 +104,7 @@ int AudioDecodeHandler::onDecodedFrame(AVFrame *frame) {
     buffer->numChannels   = frame->ch_layout.nb_channels;
     buffer->channelLayout = &frame->ch_layout;
 
-    for (int i = 0; i < frame->ch_layout.nb_channels; i++) {
+    for (int i = 0; i < frame->ch_layout.nb_channels && i < AV_NUM_DATA_POINTERS; i++) {
         buffer->channel[i] =  frame->data[i];
     }
 

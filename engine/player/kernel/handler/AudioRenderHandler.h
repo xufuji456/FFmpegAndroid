@@ -94,8 +94,8 @@ private:
 
     unsigned int mAudioBuf1Size{0};
 
-    bool bAbort{false};
     bool bPaused{false};
+    std::atomic_bool bReleased{false};
     bool bVolumeChanged{false};
     bool bFirstFrameDecoded{false};
 
@@ -119,6 +119,8 @@ private:
     std::condition_variable mCond;
     struct SwrContext *mSwrContext{nullptr};
 
+    AVChannelLayout mDesiredLayout{};
+    AVChannelLayout mObtainedLayout{};
     AudioRenderInfo mDesired{};
     AudioRenderInfo mObtained{};
     AudioRenderInfo mCurrentInfo{};

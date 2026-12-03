@@ -26,6 +26,7 @@ AudioRenderHandler::AudioRenderHandler(sp<AudioDecodeHandler> &audioDecodeHandle
 }
 
 AudioRenderHandler::~AudioRenderHandler() {
+    release();
     mAudioRender.reset();
     if (mAudioCallback) {
         mAudioCallback.reset();
@@ -35,9 +36,8 @@ AudioRenderHandler::~AudioRenderHandler() {
     }
     swr_free(&mSwrContext);
     av_freep(&mAudioNewBuf);
-    if (mAudioBuf1Size > 0) {
-        av_freep(&mAudioBuf1);
-    }
+    av_freep(&mAudioBuf1);
+    mAudioBuf1Size = 0;
     mAudioDecodeHandler.reset();
     mMetaData.reset();
 }
@@ -78,8 +78,9 @@ int AudioRenderHandler::init() {
             // set audio parameters
             mDesired.channels       = it.channels;
             mDesired.sample_rate    = it.sample_rate;
-            mDesired.channel_layout = static_cast<AVChannelLayout *>(malloc(sizeof(AVChannelLayout)));
-            av_channel_layout_default(mDesired.channel_layout, it.channels);
+            av_channel_layout_uninit(&mDesiredLayout);
+            av_channel_layout_default(&mDesiredLayout, it.channels);
+            mDesired.channel_layout = &mDesiredLayout;
 
             mDesired.silence = 0;
             mDesired.format  = (AVSampleFormat) it.sample_fmt;
@@ -104,9 +105,9 @@ int AudioRenderHandler::init() {
         return ERROR_RENDER_AUDIO_INIT;
     }
 
-    if (mObtained.channels != mDesired.channels) {
-        mObtained.channel_layout = mDesired.channel_layout;
-    }
+    av_channel_layout_uninit(&mObtainedLayout);
+    av_channel_layout_default(&mObtainedLayout, mObtained.channels);
+    mObtained.channel_layout = &mObtainedLayout;
     mBytesPerSec = av_samples_get_buffer_size(nullptr, mObtained.channels, mObtained.sample_rate,
                                               (AVSampleFormat) mObtained.format, 1);
     mAudioRender->setDefaultDelay(
@@ -164,6 +165,7 @@ int AudioRenderHandler::resampleAudioData(std::unique_ptr<FrameBuffer> &buffer) 
 
     wanted_nb_samples = buffer->sampleSize;
     if ((AVSampleFormat) buffer->format != mCurrentInfo.format ||
+        buffer->numChannels != mCurrentInfo.channels ||
 //        av_channel_layout_compare(buffer->channelLayout, mCurrentInfo.channel_layout) || // todo
         buffer->sampleRate != mCurrentInfo.sample_rate ||
         (wanted_nb_samples != buffer->sampleSize && !mSwrContext)) {
@@ -258,10 +260,9 @@ int AudioRenderHandler::resampleAudioData(std::unique_ptr<FrameBuffer> &buffer) 
         int bytes_per_sample = av_get_bytes_per_sample((AVSampleFormat) mObtained.format);
         resampledSize = len2 * mObtained.channels * bytes_per_sample;
         mBytesPerSec =
-                buffer->sampleRate * buffer->numChannels * bytes_per_sample;
+                mObtained.sample_rate * mObtained.channels * bytes_per_sample;
     } else {
         mAudioBuf = buffer->channel[0];
-        mAudioBuf1 = mAudioBuf;
         resampledSize = dataSize;
     }
     if (!bFirstFrameDecoded) {
@@ -314,8 +315,6 @@ void AudioRenderHandler::getAudioData(char *data, int &len) {
 
             lock.lock();
             mFrameBuffer = std::move(buffer);
-
-            mAudioBuf = reinterpret_cast<uint8_t*>(mAudioBuf1);
             mAudioBufSize = resampled_data_size;
         }
 
@@ -428,17 +427,19 @@ int AudioRenderHandler::stop() {
 }
 
 void AudioRenderHandler::release() {
-    NEXT_LOGD(TAG, "release begin\n");
-    int streamIndex = mMetaData->audio_index;
-    for (auto & it : mMetaData->track_info) {
-        if (it.stream_type == AVMEDIA_TYPE_AUDIO && it.stream_index == streamIndex
-            && mDesired.channel_layout) {
-            av_free(mDesired.channel_layout);
-            break;
-        }
+    if (bReleased.exchange(true)) {
+        return;
     }
+    NEXT_LOGI(TAG, "release begin\n");
+    bAbort = true;
     if (mAudioRender) {
         mAudioRender->closeAudio(true);
     }
-    NEXT_LOGD(TAG, "release end\n");
+    std::lock_guard<std::mutex> lock(mLock);
+    mDesired.channel_layout     = nullptr;
+    mObtained.channel_layout    = nullptr;
+    mCurrentInfo.channel_layout = nullptr;
+    av_channel_layout_uninit(&mDesiredLayout);
+    av_channel_layout_uninit(&mObtainedLayout);
+    NEXT_LOGI(TAG, "release end\n");
 }
