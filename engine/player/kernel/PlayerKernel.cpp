@@ -765,15 +765,11 @@ void PlayerKernel::prepareStream(sp<MetaData> &metadata) {
             mAudioDecHandler->release();
             mAudioRenderHandler->release();
             mAudioDecHandler.reset();
-            mAudioDecHandler.reset();
-            mAudioRenderHandler.reset();
             mAudioRenderHandler.reset();
         }
     } else {
         NEXT_LOGE(TAG, "Don't have audio stream\n");
         mAudioDecHandler.reset();
-        mAudioDecHandler.reset();
-        mAudioRenderHandler.reset();
         mAudioRenderHandler.reset();
     }
 
@@ -797,15 +793,11 @@ void PlayerKernel::prepareStream(sp<MetaData> &metadata) {
             mVideoDecHandler->release();
             mVideoRenderHandler->release();
             mVideoDecHandler.reset();
-            mVideoDecHandler.reset();
-            mVideoRenderHandler.reset();
             mVideoRenderHandler.reset();
         }
     } else {
         NEXT_LOGE(TAG, "Stream not have Video\n");
         mVideoDecHandler.reset();
-        mVideoDecHandler.reset();
-        mVideoRenderHandler.reset();
         mVideoRenderHandler.reset();
     }
     notifyListener(MSG_COMPONENT_OPEN);
