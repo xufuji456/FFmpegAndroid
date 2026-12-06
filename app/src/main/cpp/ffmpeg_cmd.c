@@ -43,6 +43,7 @@ FFMPEG_FUNC(jint, handle, jobjectArray commands) {
         argv[i] = malloc(INPUT_SIZE);
         strcpy(argv[i], temp);
         (*env)->ReleaseStringUTFChars(env, jstr, temp);
+        (*env)->DeleteLocalRef(env, jstr);
     }
     //execute ffmpeg cmd
     result = run(argc, argv);
@@ -65,8 +66,10 @@ void msg_callback(const char *format, va_list args, int level) {
             return;
         vsprintf(ff_msg, format, args);
         jstring jstr = (*ff_env)->NewStringUTF(ff_env, ff_msg);
-        if (jstr)
+        if (jstr) {
             (*ff_env)->CallStaticVoidMethod(ff_env, ff_class, msg_method, jstr, level);
+            (*ff_env)->DeleteLocalRef(ff_env, jstr);
+        }
         free(ff_msg);
     }
 }
@@ -107,6 +110,7 @@ FFMPEG_FUNC(jstring, handleProbe, jobjectArray commands) {
         argv[i] = (char *)(malloc(1024));
         strcpy(argv[i], temp);
         (*env)->ReleaseStringUTFChars(env, jstr, temp);
+        (*env)->DeleteLocalRef(env, jstr);
     }
     //execute ffprobe command
     char *result = ffprobe_run(argc, argv);
