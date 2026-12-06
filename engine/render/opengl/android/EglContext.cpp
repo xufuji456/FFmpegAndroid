@@ -138,6 +138,7 @@ EGLBoolean EglContext::createEglSurface(EGLNativeWindowType surface) {
                 eglCreateWindowSurface(mEglDisplay, mEglConfig, surface, surfaceAttributes);
         if (!mEglSurface) {
             NEXT_LOGE(EGL_TAG, "eglCreateWindowSurface error=%d", eglGetError());
+            ANativeWindow_release(surface);
             return EGL_FALSE;
         }
 
@@ -287,72 +288,35 @@ EGLBoolean EglContext::setSurfaceWithWindow() {
     }
 }
 
+void EglContext::terminate() {
+    std::unique_lock<std::mutex> lock(mEglMutex);
+    onEGLTerminate();
+}
+
 void EglContext::onEGLTerminate() {
-    if (!isEglValid()) {
-        return;
-    }
-
-    if (mEglDisplay) {
-        glFinish();
-
-        EGLContext currentContext     = eglGetCurrentContext();
-        EGLDisplay currentDisplay     = eglGetCurrentDisplay();
-        EGLSurface currentDrawSurface = eglGetCurrentSurface(EGL_DRAW);
-        EGLSurface currentReadSurface = eglGetCurrentSurface(EGL_READ);
-
-        if (currentContext != EGL_NO_CONTEXT &&
-            currentDrawSurface != EGL_NO_SURFACE &&
-            currentReadSurface != EGL_NO_SURFACE &&
-            currentDisplay != EGL_NO_DISPLAY &&
-            currentContext == mEglContext && currentDisplay == mEglDisplay &&
-            currentDrawSurface == mEglSurface && currentReadSurface == mEglSurface) {
-
-            EGLBoolean ret = eglMakeCurrent(currentDisplay, currentDrawSurface,
-                                            currentReadSurface, currentContext);
-            if (!ret) {
+    if (mEglDisplay != EGL_NO_DISPLAY) {
+        if (mEglContext != EGL_NO_CONTEXT && eglGetCurrentContext() == mEglContext) {
+            glFinish();
+            if (!eglMakeCurrent(mEglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT)) {
                 NEXT_LOGE(EGL_TAG, "eglMakeCurrent error=%d", eglGetError());
             }
-        } else {
-            if (currentContext == EGL_NO_CONTEXT ||
-                currentDisplay == EGL_NO_DISPLAY ||
-                currentDrawSurface == EGL_NO_SURFACE ||
-                currentReadSurface == EGL_NO_SURFACE) {
-                NEXT_LOGE(EGL_TAG, "eglGetCurrentContext error");
-                return;
-            }
-            EGLBoolean ret = eglMakeCurrent(currentDisplay, currentDrawSurface,
-                                            currentReadSurface, currentContext);
-            if (!ret) {
-                NEXT_LOGE(EGL_TAG, "eglMakeCurrent error=%d", eglGetError());
-                return;
-            }
+        } else if (mEglContext != EGL_NO_CONTEXT) {
+            NEXT_LOGW(EGL_TAG, "terminate on non-render thread");
         }
-
-        EGLBoolean ret = eglMakeCurrent(currentDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
-        if (!ret) {
-            NEXT_LOGE(EGL_TAG, "eglMakeCurrent error=%d", eglGetError());
-            return;
+        if (mEglSurface != EGL_NO_SURFACE) {
+            eglDestroySurface(mEglDisplay, mEglSurface);
         }
-
-        if (currentDrawSurface != EGL_NO_SURFACE) {
-            ret = eglDestroySurface(currentDisplay, currentDrawSurface);
+        if (mEglContext != EGL_NO_CONTEXT) {
+            eglDestroyContext(mEglDisplay, mEglContext);
         }
-
-        if (currentReadSurface != EGL_NO_SURFACE && currentReadSurface != currentDrawSurface) {
-            ret = eglDestroySurface(currentDisplay, currentReadSurface);
-        }
-
-        if (currentContext != EGL_NO_CONTEXT) {
-            ret = eglDestroyContext(currentDisplay, currentContext);
-        }
-
-        eglTerminate(currentDisplay);
+        eglTerminate(mEglDisplay);
         eglReleaseThread();
     }
 
     mEglDisplay = EGL_NO_DISPLAY;
     mEglContext = EGL_NO_CONTEXT;
     mEglSurface = EGL_NO_SURFACE;
+    mEglConfig  = EGL_NO_CONFIG_KHR;
 
     if (mEglWindowType) {
         ANativeWindow_release(mEglWindowType);

@@ -35,6 +35,12 @@ void PrintString(const char *name, GLenum string) {
 }
 
 int OpenGLVideoRender::releaseContext() {
+#if defined(__ANDROID__)
+    mOpenglFilter.reset();
+    if (mGLContext && mGLContext->getEglContext()) {
+        mGLContext->getEglContext()->terminate();
+    }
+#endif
     mGLContext.reset();
 #if defined(__APPLE__)
     mRenderGLView = nullptr;

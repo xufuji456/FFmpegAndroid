@@ -42,6 +42,10 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun initData() {
+        // mp4: multi subtitle
+//        mPlayUrls.add("https://tv-vdo.reelshortllc.com/vod-00e28a/sv/5cbedb60-1a20711d97b/5cbedb60-1a20711d97b.mp4")
+        // m3u8: multi subtitle, multi stream
+//        mPlayUrls.add("https://v-mps.crazymaplestudios.com/vtt-m3u8/305970930234953728/59277c0f18d7ca0ae0261603b78c94e6/h264/h264_7mz6xoe8.m3u8")
         mPlayUrls.add("https://d2rkgq4wjjlyz5.cloudfront.net/e07cd0562d1271ef80032680f9ea0102/h265-ordinary-ld.m3u8")
         mPlayUrls.add("https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4")
     }

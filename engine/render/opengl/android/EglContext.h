@@ -30,6 +30,8 @@ public:
 
     EGLBoolean swapBuffers();
 
+    void terminate();
+
 private:
 
     EGLConfig getEglConfig(int version);
