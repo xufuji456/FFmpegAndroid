@@ -610,7 +610,7 @@ static jfloat nativeGetFrameRate(JNIEnv *env, jobject thiz) {
     JNI_CHECK_RET(mp, "nativeGetFrameRate: player is nullptr", ret);
 
     ret = static_cast<jfloat>(
-            mp->getOption(OPTION_FLOAT_VIDEO_FRAME_RATE, 0.0f));
+            mp->getOptionFloat(OPTION_FLOAT_VIDEO_FRAME_RATE, 0.0f));
     return ret;
 }
 

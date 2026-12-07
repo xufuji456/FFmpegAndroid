@@ -30,8 +30,6 @@ struct TrackInfo {
     int sar_den   = 1;
     int fps_num   = 0;
     int fps_den   = 1;
-    int tbr_num   = 0;
-    int tbr_den   = 1;
     int rotation  = 0;
     int pixel_fmt = -1;
     uint8_t color_space     = 0;

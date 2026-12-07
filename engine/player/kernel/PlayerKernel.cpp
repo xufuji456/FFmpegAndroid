@@ -624,7 +624,7 @@ int64_t PlayerKernel::getOption(int key, int64_t defaultVal) {
     return defaultVal;
 }
 
-float PlayerKernel::getOption(int key, const float defaultVal) {
+float PlayerKernel::getOptionFloat(int key, const float defaultVal) {
     switch (key) {
         case OPTION_FLOAT_AV_DELAY:
             return mVideoState->stat.av_delay;

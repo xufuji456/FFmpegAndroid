@@ -74,7 +74,7 @@ public:
 
     int64_t getOption(int key, int64_t defaultValue);
 
-    float getOption(int key, float defaultValue);
+    float getOptionFloat(int key, float defaultValue);
 
     int32_t getVideoCodecInfo(std::string &videoInfo);
 

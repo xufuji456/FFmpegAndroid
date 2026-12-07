@@ -279,8 +279,8 @@ int64_t NextPlayer::getOption(int key, int64_t defaultValue) {
     return mPlayer->getOption(key, defaultValue);
 }
 
-float NextPlayer::getOption(int key, const float defaultValue) {
-    return mPlayer->getOption(key, defaultValue);
+float NextPlayer::getOptionFloat(int key, const float defaultValue) {
+    return mPlayer->getOptionFloat(key, defaultValue);
 }
 
 int32_t NextPlayer::getVideoCodecInfo(std::string &videoInfo) {

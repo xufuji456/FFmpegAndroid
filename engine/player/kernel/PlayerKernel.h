@@ -63,7 +63,7 @@ public:
 
     int64_t getOption(int key, int64_t defaultVal);
 
-    float getOption(int key, float defaultVal);
+    float getOptionFloat(int key, float defaultVal);
 
     void setNotifyCb(NotifyCallback cb);
 

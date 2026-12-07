@@ -115,10 +115,6 @@ int NextExtractor::open(const std::string &url, FFmpegOption &opt,
             info.fps_num = st->avg_frame_rate.num;
             info.fps_den = st->avg_frame_rate.den;
         }
-        if (st->r_frame_rate.num > 0 && st->r_frame_rate.den > 0) {
-            info.tbr_num = st->r_frame_rate.num;
-            info.tbr_den = st->r_frame_rate.den;
-        }
         if (st->time_base.num > 0 && st->time_base.den > 0) {
             info.time_base_num = st->time_base.num;
             info.time_base_den = st->time_base.den;
