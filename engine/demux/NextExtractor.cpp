@@ -112,8 +112,7 @@ int NextExtractor::open(const std::string &url, FFmpegOption &opt,
             info.pixel_fmt = st->codecpar->format;
         }
         if (st->avg_frame_rate.num > 0 && st->avg_frame_rate.den > 0) {
-            info.fps_num = st->avg_frame_rate.num;
-            info.fps_den = st->avg_frame_rate.den;
+            info.frame_rate = st->avg_frame_rate.num / st->avg_frame_rate.den;
         }
         if (st->time_base.num > 0 && st->time_base.den > 0) {
             info.time_base_num = st->time_base.num;

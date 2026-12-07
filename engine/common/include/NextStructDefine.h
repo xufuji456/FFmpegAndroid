@@ -24,14 +24,13 @@ struct TrackInfo {
     int64_t bit_rate  = 0;
 
     // Video
-    int width     = 0;
-    int height    = 0;
-    int sar_num   = 0;
-    int sar_den   = 1;
-    int fps_num   = 0;
-    int fps_den   = 1;
-    int rotation  = 0;
-    int pixel_fmt = -1;
+    int width      = 0;
+    int height     = 0;
+    int sar_num    = 0;
+    int sar_den    = 1;
+    int rotation   = 0;
+    int pixel_fmt  = -1;
+    int frame_rate = 0;
     uint8_t color_space     = 0;
     uint8_t color_range     = 0;
     uint8_t color_transfer  = 0;
@@ -45,6 +44,9 @@ struct TrackInfo {
     int time_base_den       = 1;
     int extra_data_size     = 0;
     uint8_t *extra_data     = nullptr;
+
+    // subtitle
+    std::string language; // zh en pt es fr de it in ar
 };
 
 struct MediaInfo {

@@ -644,8 +644,8 @@ float PlayerKernel::getOptionFloat(int key, const float defaultVal) {
         case OPTION_FLOAT_VIDEO_FRAME_RATE:
             if (mMediaInfo && mMediaInfo->video_index >= 0) {
                 TrackInfo track_info = mMediaInfo->track_info[mMediaInfo->video_index];
-                if (track_info.fps_den > 0) {
-                    return static_cast<float>(track_info.fps_num) / static_cast<float>(track_info.fps_den);
+                if (track_info.frame_rate > 0) {
+                    return static_cast<float>(track_info.frame_rate);
                 }
             }
             break;

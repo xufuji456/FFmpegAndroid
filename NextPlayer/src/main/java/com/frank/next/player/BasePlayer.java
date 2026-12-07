@@ -80,7 +80,7 @@ public abstract class BasePlayer implements IPlayer {
         }
     }
 
-    protected void onVideoSizeChanged(int width, int height, int sarNum, int sarDen) {
+    protected void onVideoSizeChanged(int width, int height) {
         if (this.mOnVideoSizeChangedListener != null) {
             this.mOnVideoSizeChangedListener.onVideoSizeChanged( width, height);
         }

@@ -343,8 +343,7 @@ public class NextPlayer extends BasePlayer {
                 case MSG_SET_VIDEO_SIZE:
                     player.mVideoWidth  = msg.arg1;
                     player.mVideoHeight = msg.arg2;
-                    player.onVideoSizeChanged(player.mVideoWidth, player.mVideoHeight,
-                            player.mVideoSarNum, player.mVideoSarDen);
+                    player.onVideoSizeChanged(player.mVideoWidth, player.mVideoHeight);
                     return;
 
                 case MSG_ON_ERROR:
@@ -362,8 +361,6 @@ public class NextPlayer extends BasePlayer {
                 case MSG_SET_VIDEO_SAR:
                     player.mVideoSarNum = msg.arg1;
                     player.mVideoSarDen = msg.arg2;
-                    player.onVideoSizeChanged(player.mVideoWidth, player.mVideoHeight,
-                            player.mVideoSarNum, player.mVideoSarDen);
                     break;
                 case MSG_PLAY_STATE_CHANGED:
                     Log.i(TAG, "onPlayStateChanged, old=" + msg.arg1 + " new=" + msg.arg2);
