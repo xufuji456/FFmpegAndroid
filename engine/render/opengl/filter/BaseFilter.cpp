@@ -74,6 +74,8 @@ int BaseFilter::onRender() {
     glClearColor(mBackgroundColor.r, mBackgroundColor.g,
                  mBackgroundColor.b, mBackgroundColor.a);
     glClear(GL_COLOR_BUFFER_BIT);
+    mInputFrameData->view_width  = mCurrentWidth;
+    mInputFrameData->view_height = mCurrentHeight;
 
     for (int i = 0; i < mInputTexNum; i++) {
         int texIdx = i;
