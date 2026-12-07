@@ -52,7 +52,7 @@ public:
 
     void setConfig(const sp<GeneralConfig> &config);
 
-    int prepare(sp<MetaData> &metadata);
+    int prepare(sp<MediaInfo> &mediaInfo);
 
     int startRender();
 
@@ -108,7 +108,7 @@ private:
     uint8_t *mAudioBuf1{nullptr};
     uint8_t *mAudioNewBuf{nullptr};
 
-    sp<MetaData> mMetaData;
+    sp<MediaInfo> mMediaInfo;
     sp<PlayerLink> mPlayerLink;
     sp<GeneralConfig> mGeneralConfig;
     sp<AudioDecodeHandler> mAudioDecodeHandler;

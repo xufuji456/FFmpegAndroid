@@ -27,7 +27,7 @@ AudioDecodeHandler::AudioDecodeHandler(sp<MediaParseHandler> &mediaParseHandler,
 AudioDecodeHandler::~AudioDecodeHandler() {
     mFrameQueue.reset();
     mAudioDecoder.reset();
-    mMetaData.reset();
+    mMediaInfo.reset();
 }
 
 void AudioDecodeHandler::setConfig(const sp<GeneralConfig> &config) {
@@ -35,9 +35,9 @@ void AudioDecodeHandler::setConfig(const sp<GeneralConfig> &config) {
     mGeneralConfig = config;
 }
 
-int AudioDecodeHandler::prepare(const sp<MetaData> &metadata) {
+int AudioDecodeHandler::prepare(const sp<MediaInfo> &mediaInfo) {
     int ret = RESULT_OK;
-    mMetaData = metadata;
+    mMediaInfo = mediaInfo;
     ret = init();
     if (ret != RESULT_OK) {
         notifyListener(MSG_ON_ERROR, ERROR_PARSE_STREAM_OPEN);
@@ -50,11 +50,11 @@ int AudioDecodeHandler::prepare(const sp<MetaData> &metadata) {
 }
 
 int AudioDecodeHandler::init() {
-    if (!mMetaData) {
+    if (!mMediaInfo) {
         return ERROR_PLAYER_NOT_INIT;
     }
     std::string codecType, codecName;
-    auto trackInfo = mMetaData->track_info[mMetaData->audio_index];
+    auto trackInfo = mMediaInfo->track_info[mMediaInfo->audio_index];
 
     mAudioDecoder = std::make_unique<FFmpegAudioDecoder>();
     if (!mAudioDecoder) {
@@ -142,7 +142,7 @@ int AudioDecodeHandler::performDecode(AVPacket *pkt) {
         return ERROR_DECODE_AUDIO_DEC;
 
     AVRational timebase = {1, 1000};
-    auto trackInfo = mMetaData->track_info[mMetaData->audio_index];
+    auto trackInfo = mMediaInfo->track_info[mMediaInfo->audio_index];
     AVRational srcTimebase =
             (AVRational) {trackInfo.time_base_num, trackInfo.time_base_den};
     // TODO: check rescale pts/dts
@@ -182,12 +182,12 @@ int AudioDecodeHandler::performFlush() {
 }
 
 int AudioDecodeHandler::resetDecoderFormat() {
-    if (!mMetaData) {
+    if (!mMediaInfo) {
         return ERROR_PLAYER_TRY_AGAIN;
     }
     if (!mAudioDecoder)
         return ERROR_DECODE_AUDIO_OPEN;
-    auto trackInfo = mMetaData->track_info[mMetaData->audio_index];
+    auto trackInfo = mMediaInfo->track_info[mMediaInfo->audio_index];
     AudioCodecConfig config;
 
     config.profile        = trackInfo.codec_profile;
@@ -230,14 +230,14 @@ bool AudioDecodeHandler::checkAccurateSeek(const std::unique_ptr<FrameBuffer> &b
                 if (mPlayerLink->drop_aframe_count == 0) {
                     std::unique_lock<std::mutex> lock(mPlayerLink->accurate_seek_mutex);
                     if (mPlayerLink->accurate_seek_start <= 0 &&
-                        (mMetaData->video_index < 0 ||
+                        (mMediaInfo->video_index < 0 ||
                          mPlayerLink->vid_accurate_seek_req)) {
                         mPlayerLink->accurate_seek_start = now;
                     }
                 }
                 mPlayerLink->drop_aframe_count++;
                 if (!mPlayerLink->vid_accurate_seek_req &&
-                    mMetaData->video_index >= 0 &&
+                    mMediaInfo->video_index >= 0 &&
                     audioClock * SECOND_TO_MS > static_cast<double>(mPlayerLink->accurate_seek_video_pts)) {
                     accurateSeekFail = true;
                 } else {

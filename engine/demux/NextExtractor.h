@@ -19,7 +19,7 @@ public:
     ~NextExtractor() override;
 
     int open(const std::string &url, FFmpegOption &opt,
-             std::shared_ptr<MetaData> &metadata) override;
+             std::shared_ptr<MediaInfo> &metadata) override;
 
     int readPacket(AVPacket *pkt) override;
 

@@ -36,7 +36,7 @@ public:
 
     void setConfig(const sp<GeneralConfig> &config);
 
-    int init(sp<MetaData> &metadata);
+    int init(sp<MediaInfo> &mediaInfo);
 
     int getFrame(std::unique_ptr<FrameBuffer> &buffer);
 
@@ -100,7 +100,7 @@ private:
     std::atomic_bool bReleased{false};
     std::atomic_bool mSurfaceUpdated{false};
 
-    sp<MetaData>   mMetaData;
+    sp<MediaInfo>   mMediaInfo;
     sp<FrameQueue> mFrameQueue;
     sp<PlayerLink> mPlayerLink;
     sp<GeneralConfig>     mGeneralConfig;

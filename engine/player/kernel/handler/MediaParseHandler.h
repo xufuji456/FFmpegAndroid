@@ -13,7 +13,7 @@
 #include "NextExtractor.h"
 
 
-using PrepareCallBack = std::function<void(sp<MetaData> &)>;
+using PrepareCallBack = std::function<void(sp<MediaInfo> &)>;
 
 class MediaParseHandler : public BaseThread {
 public:
@@ -47,7 +47,7 @@ public:
 
 private:
 
-    int setMetaData();
+    int setMediaInfo();
 
     int putPacketByType(PacketOpType type); // 1=flush 2=eof
 
@@ -75,7 +75,7 @@ private:
     bool bBuffering{false};
     std::atomic_bool bReleased{false};
 
-    sp<MetaData> mMetaData;
+    sp<MediaInfo> mMediaInfo;
     sp<PlayerLink> mPlayerLink;
     sp<NextExtractor> mExtractor;
     sp<GeneralConfig> mGeneralConfig;

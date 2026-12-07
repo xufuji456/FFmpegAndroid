@@ -29,7 +29,7 @@ public:
 
     void setConfig(const sp<GeneralConfig> &config);
 
-    int prepare(sp<MetaData> &metadata);
+    int prepare(sp<MediaInfo> &mediaInfo);
 
 #if defined(__ANDROID__)
     int setVideoSurface(ANativeWindow *surface);
@@ -83,7 +83,7 @@ private:
     bool bPaused{false};
     bool bForceRefresh{true};
 
-    sp<MetaData> mMetaData;
+    sp<MediaInfo> mMediaInfo;
     sp<PlayerLink> mPlayerLink;
     sp<GeneralConfig> mGeneralConfig;
     sp<VideoDecodeHandler> mVideoDecodeHandler;

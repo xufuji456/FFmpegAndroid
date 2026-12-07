@@ -18,13 +18,13 @@ public:
 
     ~FFmpegVideoDecoder() override;
 
-    int init(const MetaData *metadata) override;
+    int init(const MediaInfo *mediaInfo) override;
 
     int decode(const AVPacket *pkt) override;
 
     int flush() override;
 
-    int setVideoFormat(const MetaData *metadata) override;
+    int setVideoFormat(const MediaInfo *mediaInfo) override;
 
     int release() override;
 

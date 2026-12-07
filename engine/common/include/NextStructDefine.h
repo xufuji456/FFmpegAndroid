@@ -47,8 +47,8 @@ struct TrackInfo {
     uint8_t *extra_data     = nullptr;
 };
 
-struct MetaData {
-    ~MetaData() {
+struct MediaInfo {
+    ~MediaInfo() {
         for (auto & it : track_info) {
             if (it.extra_data) {
                 delete[] it.extra_data;

@@ -22,7 +22,7 @@ public:
 
     void setConfig(const sp<GeneralConfig> &config);
 
-    int prepare(const sp<MetaData> &metadata);
+    int prepare(const sp<MediaInfo> &mediaInfo);
 
     int getFrame(std::unique_ptr<FrameBuffer> &buffer);
 
@@ -64,7 +64,7 @@ private:
     std::unique_ptr<FrameQueue> mFrameQueue;
     std::unique_ptr<AudioDecoder> mAudioDecoder;
 
-    sp<MetaData> mMetaData;
+    sp<MediaInfo> mMediaInfo;
     sp<PlayerLink> mPlayerLink;
     sp<GeneralConfig> mGeneralConfig;
     sp<MediaParseHandler> mRedSourceController;

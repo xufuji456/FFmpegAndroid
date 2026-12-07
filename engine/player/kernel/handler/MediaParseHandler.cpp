@@ -41,21 +41,21 @@ void MediaParseHandler::setConfig(const sp<GeneralConfig> &config) {
     mGeneralConfig = config;
 }
 
-int MediaParseHandler::setMetaData() {
+int MediaParseHandler::setMediaInfo() {
     std::unique_lock<std::mutex> lock(mLock);
-    for (auto & it : mMetaData->track_info) {
-        if (it.stream_type == AVMEDIA_TYPE_AUDIO && mMetaData->audio_index == -1) {
-            mMetaData->audio_index = it.stream_index;
+    for (auto & it : mMediaInfo->track_info) {
+        if (it.stream_type == AVMEDIA_TYPE_AUDIO && mMediaInfo->audio_index == -1) {
+            mMediaInfo->audio_index = it.stream_index;
             mPktQueueMap[AVMEDIA_TYPE_AUDIO] = std::make_shared<NextPacketQueue>(AVMEDIA_TYPE_AUDIO);
-        } else if (it.stream_type == AVMEDIA_TYPE_VIDEO && mMetaData->video_index == -1) {
-            mMetaData->video_index = it.stream_index;
+        } else if (it.stream_type == AVMEDIA_TYPE_VIDEO && mMediaInfo->video_index == -1) {
+            mMediaInfo->video_index = it.stream_index;
             mPktQueueMap[AVMEDIA_TYPE_VIDEO] = std::make_shared<NextPacketQueue>(AVMEDIA_TYPE_VIDEO);
         }
     }
     lock.unlock();
 
     if (mPrepareCb) {
-        mPrepareCb(mMetaData);
+        mPrepareCb(mMediaInfo);
     }
     return RESULT_OK;
 }
@@ -97,11 +97,11 @@ int MediaParseHandler::performFlush() {
 // Decide whether the buffer has reached to resume play
 bool MediaParseHandler::isBufferFinish() {
     return (!mPlayerLink->seek_req &&
-             (mPlayerLink->stat.audio_cache.bytes + mPlayerLink->stat.video_cache.bytes > mMaxBufferSize) &&
-             (mPlayerLink->stat.audio_cache.bytes > AUDIO_CACHE_64K || mMetaData->audio_index < 0) &&
-             (mPlayerLink->stat.video_cache.bytes > VIDEO_CACHE_256K || mMetaData->video_index < 0)) ||
-            ((mPlayerLink->stat.audio_cache.packets >= DEFAULT_MIN_FRAMES || mMetaData->audio_index < 0) &&
-             (mPlayerLink->stat.video_cache.packets >= DEFAULT_MIN_FRAMES || mMetaData->video_index < 0));
+            (mPlayerLink->stat.audio_cache.bytes + mPlayerLink->stat.video_cache.bytes > mMaxBufferSize) &&
+            (mPlayerLink->stat.audio_cache.bytes > AUDIO_CACHE_64K || mMediaInfo->audio_index < 0) &&
+            (mPlayerLink->stat.video_cache.bytes > VIDEO_CACHE_256K || mMediaInfo->video_index < 0)) ||
+           ((mPlayerLink->stat.audio_cache.packets >= DEFAULT_MIN_FRAMES || mMediaInfo->audio_index < 0) &&
+            (mPlayerLink->stat.video_cache.packets >= DEFAULT_MIN_FRAMES || mMediaInfo->video_index < 0));
 }
 
 // Update buffer state
@@ -198,8 +198,8 @@ void MediaParseHandler::executeTask() {
                 mExtractor->setInterrupt();
             }
         }
-        mMetaData  = std::make_shared<MetaData>();
-        if (!mExtractor || !mMetaData) {
+        mMediaInfo  = std::make_shared<MediaInfo>();
+        if (!mExtractor || !mMediaInfo) {
             NEXT_LOGE(TAG, "Create extractor failed!\n");
             notifyListener(MSG_ON_ERROR, ERROR_OTHER_OOM);
             return;
@@ -208,7 +208,7 @@ void MediaParseHandler::executeTask() {
         av_dict_copy(&opt.codec_opts, mGeneralConfig->codecConfig, 0);
         NEXT_LOGD(TAG, "Open url = %s\n", mUrl.c_str());
 
-        ret = mExtractor->open(mUrl, opt, mMetaData);
+        ret = mExtractor->open(mUrl, opt, mMediaInfo);
 
         av_dict_free(&opt.format_opts);
         av_dict_free(&opt.codec_opts);
@@ -224,7 +224,7 @@ void MediaParseHandler::executeTask() {
         }
         return;
     } else {
-        setMetaData();
+        setMediaInfo();
     }
 
     while (!bAbort) {
@@ -248,14 +248,14 @@ void MediaParseHandler::executeTask() {
             if (playerConfig->enable_accurate_seek) {
                 mPlayerLink->drop_aframe_count = 0;
                 std::unique_lock<std::mutex> lock(mPlayerLink->accurate_seek_mutex);
-                if (mMetaData->video_index >= 0) {
+                if (mMediaInfo->video_index >= 0) {
                     if (mPlayerLink->skip_frame < AVDISCARD_NONREF) {
                         mPlayerLink->skip_frame = std::max(
                                 mPlayerLink->skip_frame, static_cast<int>(AVDISCARD_NONREF));
                     }
                     mPlayerLink->vid_accurate_seek_req = true;
                 }
-                if (mMetaData->audio_index >= 0) {
+                if (mMediaInfo->audio_index >= 0) {
                     mPlayerLink->aud_accurate_seek_req = true;
                 }
                 mPlayerLink->audio_accurate_seek_cond.notify_one();
@@ -275,8 +275,8 @@ void MediaParseHandler::executeTask() {
             continue;
         }
         if ((!mPlayerLink->paused || completed) &&
-            (mMetaData->audio_index < 0 || mPlayerLink->audio_dec_finish) &&
-            (mMetaData->video_index < 0 || mPlayerLink->video_dec_finish)) {
+            (mMediaInfo->audio_index < 0 || mPlayerLink->audio_dec_finish) &&
+            (mMediaInfo->video_index < 0 || mPlayerLink->video_dec_finish)) {
             if (completed) {
                 std::unique_lock<std::mutex> lock(mLock);
                 while (!bAbort && !mPlayerLink->seek_req) {
@@ -335,13 +335,13 @@ void MediaParseHandler::executeTask() {
             mPlayerLink->error_code = 0;
             bEOF = false;
         }
-        if (pkt->stream_index == mMetaData->audio_index) {
+        if (pkt->stream_index == mMediaInfo->audio_index) {
             std::unique_ptr<NextPacket> flushPkt(new NextPacket(pkt, mSerial));
             sp<NextPacketQueue> queue = getQueueByStreamType(AVMEDIA_TYPE_AUDIO);
             if (queue) {
                 queue->putPacket(flushPkt);
             }
-        } else if (pkt->stream_index == mMetaData->video_index && !checkDropNonRefFrame(pkt)) {
+        } else if (pkt->stream_index == mMediaInfo->video_index && !checkDropNonRefFrame(pkt)) {
             std::unique_ptr<NextPacket> flushPkt(new NextPacket(pkt, mSerial));
             sp<NextPacketQueue> queue = getQueueByStreamType(AVMEDIA_TYPE_VIDEO);
             if (queue) {
@@ -351,8 +351,8 @@ void MediaParseHandler::executeTask() {
 
         updateCacheStatistic();
         bufferCheckTime = CurrentTimeMs();
-        if ((!mPlayerLink->first_video_rendered && mMetaData->video_index >= 0) ||
-            (!mPlayerLink->first_audio_rendered && mMetaData->audio_index >= 0)) {
+        if ((!mPlayerLink->first_video_rendered && mMediaInfo->video_index >= 0) ||
+            (!mPlayerLink->first_audio_rendered && mMediaInfo->audio_index >= 0)) {
             prevBufferCheckTime = bufferCheckTime;
             playerConfig->dcc.current_high_water_mark_in_ms = playerConfig->dcc.first_high_water_mark_in_ms;
             checkBuffering();
@@ -442,11 +442,11 @@ void MediaParseHandler::checkBuffering() {
     bool needStartBuffering  = false;
     TrackInfo audioTrackInfo, videoTrackInfo;
 
-    if (mMetaData->audio_index >= 0) {
-        audioTrackInfo = mMetaData->track_info[mMetaData->audio_index];
+    if (mMediaInfo->audio_index >= 0) {
+        audioTrackInfo = mMediaInfo->track_info[mMediaInfo->audio_index];
     }
-    if (mMetaData->video_index >= 0) {
-        videoTrackInfo = mMetaData->track_info[mMetaData->video_index];
+    if (mMediaInfo->video_index >= 0) {
+        videoTrackInfo = mMediaInfo->track_info[mMediaInfo->video_index];
     }
 
     if (highWaterMarkInMs > 0) {
@@ -517,9 +517,9 @@ void MediaParseHandler::checkBuffering() {
         playerConfig->dcc.current_high_water_mark_in_ms = highWaterMarkInMs;
 
         if ((mPlayerLink->stat.audio_cache.packets >= MIN_MIN_FRAMES ||
-             mMetaData->audio_index < 0) &&
+             mMediaInfo->audio_index < 0) &&
             (mPlayerLink->stat.video_cache.packets >= MIN_MIN_FRAMES ||
-             mMetaData->video_index < 0)) {
+             mMediaInfo->video_index < 0)) {
             toggleBuffering(false);
         }
     }
@@ -528,9 +528,9 @@ void MediaParseHandler::checkBuffering() {
 void MediaParseHandler::updateCacheStatistic() {
     sp<NextPacketQueue> videoQueue = getQueueByStreamType(AVMEDIA_TYPE_VIDEO);
     if (videoQueue) {
-        if (mMetaData) {
-            if (mMetaData->video_index >= 0) {
-                auto trackInfo = mMetaData->track_info[mMetaData->video_index];
+        if (mMediaInfo) {
+            if (mMediaInfo->video_index >= 0) {
+                auto trackInfo = mMediaInfo->track_info[mMediaInfo->video_index];
                 AVRational tb =
                         (AVRational) {trackInfo.time_base_num, trackInfo.time_base_den};
                 mPlayerLink->stat.video_cache.duration = videoQueue->duration() * av_q2d(tb) * 1000;
@@ -541,8 +541,8 @@ void MediaParseHandler::updateCacheStatistic() {
     }
     sp<NextPacketQueue> audioQueue = getQueueByStreamType(AVMEDIA_TYPE_AUDIO);
     if (audioQueue) {
-        if (mMetaData && mMetaData->audio_index >= 0) {
-            auto trackInfo = mMetaData->track_info[mMetaData->audio_index];
+        if (mMediaInfo && mMediaInfo->audio_index >= 0) {
+            auto trackInfo = mMediaInfo->track_info[mMediaInfo->audio_index];
             AVRational tb = (AVRational) {trackInfo.time_base_num, trackInfo.time_base_den};
             mPlayerLink->stat.audio_cache.duration = audioQueue->duration() * av_q2d(tb) * 1000;
         }
@@ -554,10 +554,10 @@ void MediaParseHandler::updateCacheStatistic() {
 // Accurate seek：check if non reference frames need drop
 bool MediaParseHandler::checkDropNonRefFrame(AVPacket *pkt) {
     PlayerConfig *playerConfig = mGeneralConfig->playerConfig->get();
-    if (!mMetaData || mMetaData->video_index < 0) {
+    if (!mMediaInfo || mMediaInfo->video_index < 0) {
         return false;
     }
-    TrackInfo trackInfo = mMetaData->track_info[mMetaData->video_index];
+    TrackInfo trackInfo = mMediaInfo->track_info[mMediaInfo->video_index];
     AVRational tb = (AVRational) {trackInfo.time_base_num, trackInfo.time_base_den};
     if (playerConfig->enable_accurate_seek &&
         mPlayerLink->vid_accurate_seek_req && !mPlayerLink->seek_req &&

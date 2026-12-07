@@ -27,12 +27,12 @@ VideoRenderHandler::VideoRenderHandler(sp<VideoDecodeHandler> &videoDecodeHandle
 
 VideoRenderHandler::~VideoRenderHandler() {
     mVideoRender.reset();
-    mMetaData.reset();
+    mMediaInfo.reset();
     sws_freeContext(mSwsContext);
 }
 
-int VideoRenderHandler::prepare(sp<MetaData> &metadata) {
-    mMetaData = metadata;
+int VideoRenderHandler::prepare(sp<MediaInfo> &mediaInfo) {
+    mMediaInfo = mediaInfo;
     this->start();
 
     return RESULT_OK;
@@ -152,7 +152,7 @@ int VideoRenderHandler::updateVideoMetaData() {
         case VIDEO_RENDER_OPENGL:
         case VIDEO_RENDER_METAL:
         case VIDEO_RENDER_SAMPLEBUFFER: {
-            TrackInfo track_info = mMetaData->track_info[mMetaData->video_index];
+            TrackInfo track_info = mMediaInfo->track_info[mMediaInfo->video_index];
             mVideoFrameMetaData.frame_width     = track_info.width;
             mVideoFrameMetaData.frame_height    = track_info.height;
             mVideoFrameMetaData.view_width      = track_info.width;
@@ -481,7 +481,7 @@ void VideoRenderHandler::executeTask() {
     int ret = init();
     if (ret != RESULT_OK) {
         notifyListener(MSG_ON_ERROR, ERROR_RENDER_VIDEO_INIT);
-        mMetaData.reset();
+        mMediaInfo.reset();
         NEXT_LOGE(TAG, "VideoRender init error, ret=%d\n", ret);
         return;
     }

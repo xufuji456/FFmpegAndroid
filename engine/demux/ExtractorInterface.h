@@ -33,7 +33,7 @@ public:
     virtual ~ExtractorInterface() = default;
 
     virtual int open(const std::string &url, FFmpegOption &opt,
-                     std::shared_ptr<MetaData> &metadata) = 0;
+                     std::shared_ptr<MediaInfo> &metadata) = 0;
 
     virtual int readPacket(AVPacket *pkt) = 0;
 

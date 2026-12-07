@@ -39,7 +39,7 @@ AudioRenderHandler::~AudioRenderHandler() {
     av_freep(&mAudioBuf1);
     mAudioBuf1Size = 0;
     mAudioDecodeHandler.reset();
-    mMetaData.reset();
+    mMediaInfo.reset();
 }
 
 void AudioRenderHandler::setConfig(const sp<GeneralConfig> &config) {
@@ -47,9 +47,9 @@ void AudioRenderHandler::setConfig(const sp<GeneralConfig> &config) {
     mGeneralConfig = config;
 }
 
-int AudioRenderHandler::prepare(sp<MetaData> &metadata) {
+int AudioRenderHandler::prepare(sp<MediaInfo> &mediaInfo) {
     int ret = RESULT_OK;
-    mMetaData = metadata;
+    mMediaInfo = mediaInfo;
     mAudioRender = AudioRenderFactory::createAudioRender();
 
     ret = init();
@@ -69,9 +69,9 @@ int AudioRenderHandler::init() {
         mAudioRender->pauseAudio(true);
     }
 
-    int streamIndex = mMetaData->audio_index;
+    int streamIndex = mMediaInfo->audio_index;
 
-    for (auto & it : mMetaData->track_info) {
+    for (auto & it : mMediaInfo->track_info) {
         if (it.stream_type == AVMEDIA_TYPE_AUDIO && it.stream_index == streamIndex) {
             mBytesPerSec = av_samples_get_buffer_size(nullptr, it.channels, it.sample_rate,
                                                       AVSampleFormat(it.sample_fmt), 1);

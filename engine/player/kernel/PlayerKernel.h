@@ -109,9 +109,9 @@ private:
 
     void parseExtraData(TrackInfo &info) const;
 
-    void prepareStream(sp<MetaData> &metadata);
+    void prepareStream(sp<MediaInfo> &mediaInfo);
 
-    void preparedCallback(sp<MetaData> &metadata);
+    void preparedCallback(sp<MediaInfo> &mediaInfo);
 
     void setPlaybackRate(float rate);
 
@@ -136,7 +136,7 @@ private:
     sp<VideoRenderHandler> mVideoRenderHandler;
     sp<AudioRenderHandler> mAudioRenderHandler;
 
-    sp<MetaData> mMetaData;
+    sp<MediaInfo> mMediaInfo;
     NotifyCallback mNotifyCb;
     ApplicationContext *mAppCtx{nullptr};
     std::atomic<int64_t> mCurSeekPos{-1};

@@ -25,7 +25,7 @@ FFmpegVideoDecoder::~FFmpegVideoDecoder() {
     NEXT_LOGD(FFMPEG_VIDEO_TAG, "~FFmpegVideoDecoder destructor");
 }
 
-int FFmpegVideoDecoder::init(const MetaData *metadata) {
+int FFmpegVideoDecoder::init(const MediaInfo *mediaInfo) {
     mCodecContext = avcodec_alloc_context3(nullptr);
 
     mCodecContext->codec_type   = AVMEDIA_TYPE_VIDEO;
@@ -135,8 +135,8 @@ int FFmpegVideoDecoder::decode(const AVPacket *pkt) {
     return RESULT_OK;
 }
 
-int FFmpegVideoDecoder::setVideoFormat(const MetaData *metadata) {
-    if (!metadata || metadata->video_index < 0) {
+int FFmpegVideoDecoder::setVideoFormat(const MediaInfo *mediaInfo) {
+    if (!mediaInfo || mediaInfo->video_index < 0) {
         NEXT_LOGE(FFMPEG_VIDEO_TAG, "metadata is invalid");
         return ERROR_DECODE_INVALID;
     }
@@ -146,7 +146,7 @@ int FFmpegVideoDecoder::setVideoFormat(const MetaData *metadata) {
         return ERROR_DECODE_NOT_INIT;
     }
 
-    auto trackInfo = metadata->track_info[metadata->video_index];
+    auto trackInfo = mediaInfo->track_info[mediaInfo->video_index];
 
     if (trackInfo.extra_data && trackInfo.extra_data_size > 0) {
         mCodecContext->extradata = reinterpret_cast<uint8_t *>(

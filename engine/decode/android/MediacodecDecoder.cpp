@@ -43,15 +43,15 @@ MediaCodecVideoDecoder::MediaCodecVideoDecoder(int codecId)
 
 MediaCodecVideoDecoder::~MediaCodecVideoDecoder() { release(); }
 
-int MediaCodecVideoDecoder::init(const MetaData *metadata) {
+int MediaCodecVideoDecoder::init(const MediaInfo *mediaInfo) {
 
     release();
 
-//    if (metadata) {
+//    if (mediaInfo) {
 //        SetHardwareContext(
-//                metadata->getVideoFormatMetadata()->hardware_context);
-//        if (metadata->getSize() > 0) {
-//            initMediaFormat(metadata);
+//                mediaInfo->getVideoFormatMetadata()->hardware_context);
+//        if (mediaInfo->getSize() > 0) {
+//            initMediaFormat(mediaInfo);
 //            initMediaCodec();
 //        }
 //    }
@@ -225,12 +225,12 @@ int MediaCodecVideoDecoder::decode(const AVPacket *pkt) {
     return ret;
 }
 
-int MediaCodecVideoDecoder::initMediaFormat(const MetaData *metadata) {
-    if (!metadata || metadata->video_index < 0) {
+int MediaCodecVideoDecoder::initMediaFormat(const MediaInfo *mediaInfo) {
+    if (!mediaInfo || mediaInfo->video_index < 0) {
         return ERROR_DECODE_INVALID;
     }
 
-    auto trackInfo = metadata->track_info[metadata->video_index];
+    auto trackInfo = mediaInfo->track_info[mediaInfo->video_index];
     if (trackInfo.width <= 0 || trackInfo.height <= 0) {
         return ERROR_DECODE_INVALID;
     }
@@ -356,13 +356,13 @@ int MediaCodecVideoDecoder::releaseMediaCodec() {
     return RESULT_OK;
 }
 
-int MediaCodecVideoDecoder::setVideoFormat(const MetaData *metadata) {
-    if (!metadata || metadata->video_index < 0) {
-        NEXT_LOGE(MEDIACODEC_TAG, "metadata is invalid");
+int MediaCodecVideoDecoder::setVideoFormat(const MediaInfo *mediaInfo) {
+    if (!mediaInfo || mediaInfo->video_index < 0) {
+        NEXT_LOGE(MEDIACODEC_TAG, "mediaInfo is invalid");
         return ERROR_DECODE_INVALID;
     }
 
-    int ret = initMediaFormat(metadata);
+    int ret = initMediaFormat(mediaInfo);
     if (ret != RESULT_OK) {
         return ret;
     }

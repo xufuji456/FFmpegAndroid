@@ -122,7 +122,7 @@ int PlayerKernel::pause() {
 
 int PlayerKernel::seekTo(int64_t msec, bool flush) {
     std::unique_lock<std::mutex> lock(mLock);
-    int64_t duration = mMetaData ? mMetaData->duration / 1000 : 0;
+    int64_t duration = mMediaInfo ? mMediaInfo->duration / 1000 : 0;
 
     if (duration > 0 && msec >= duration) {
         notifyListener(MSG_ON_COMPLETED);
@@ -142,11 +142,11 @@ int PlayerKernel::stop() {
 
 int PlayerKernel::getCurrentPosition(int64_t &pos) {
     int64_t startTime = 0;
-    if (mMetaData && mMetaData->start_time > 0) {
-        startTime = mMetaData->start_time / 1000;
+    if (mMediaInfo && mMediaInfo->start_time > 0) {
+        startTime = mMediaInfo->start_time / 1000;
     }
     if (mCompleted.load()) {
-        pos = mMetaData->duration / 1000;
+        pos = mMediaInfo->duration / 1000;
         return RESULT_OK;
     } else if (mParseHandler && !mSeeking.load() &&
                getMasterClockSerial(mVideoState) == mParseHandler->getSerial()) {
@@ -169,11 +169,11 @@ int PlayerKernel::getCurrentPosition(int64_t &pos) {
 }
 
 int PlayerKernel::getDuration(int64_t &duration) {
-    if (!mMetaData) {
+    if (!mMediaInfo) {
         duration = 0;
         return ERROR_PLAYER_NOT_INIT;
     }
-    duration = mMetaData->duration / 1000;
+    duration = mMediaInfo->duration / 1000;
     return RESULT_OK;
 }
 
@@ -558,13 +558,13 @@ int PlayerKernel::setOption(int key, const float value) {
 int64_t PlayerKernel::getOption(int key, int64_t defaultVal) {
     switch (key) {
         case OPTION_INT64_CUR_VIDEO_STREAM:
-            if (mMetaData) {
-                return mMetaData->video_index;
+            if (mMediaInfo) {
+                return mMediaInfo->video_index;
             }
             break;
         case OPTION_INT64_CUR_AUDIO_STREAM:
-            if (mMetaData) {
-                return mMetaData->audio_index;
+            if (mMediaInfo) {
+                return mMediaInfo->audio_index;
             }
             break;
         case OPTION_INT64_VIDEO_DECODER:
@@ -642,8 +642,8 @@ float PlayerKernel::getOptionFloat(int key, const float defaultVal) {
         case OPTION_FLOAT_PLAYBACK_VOLUME:
             return mVideoState->volume;
         case OPTION_FLOAT_VIDEO_FRAME_RATE:
-            if (mMetaData && mMetaData->video_index >= 0) {
-                TrackInfo track_info = mMetaData->track_info[mMetaData->video_index];
+            if (mMediaInfo && mMediaInfo->video_index >= 0) {
+                TrackInfo track_info = mMediaInfo->track_info[mMediaInfo->video_index];
                 if (track_info.fps_den > 0) {
                     return static_cast<float>(track_info.fps_num) / static_cast<float>(track_info.fps_den);
                 }
@@ -705,25 +705,25 @@ int PlayerKernel::getAudioCodecInfo(std::string &audioInfo) const {
     return RESULT_OK;
 }
 
-void PlayerKernel::preparedCallback(sp<MetaData> &metadata) {
+void PlayerKernel::preparedCallback(sp<MediaInfo> &mediaInfo) {
     PlayerConfig *playerConfig = mGeneralConfig->playerConfig->get();
     if (!playerConfig->start_on_prepared) {
         performPause();
     }
-    if (metadata) {
-        mMetaData = metadata;
-        mVideoState->audio_stream_index = mMetaData->audio_index;
-        mVideoState->video_stream_index = mMetaData->video_index;
-        mVideoState->stat.bit_rate = mMetaData->bit_rate;
-        prepareStream(metadata);
+    if (mediaInfo) {
+        mMediaInfo = mediaInfo;
+        mVideoState->audio_stream_index = mMediaInfo->audio_index;
+        mVideoState->video_stream_index = mMediaInfo->video_index;
+        mVideoState->stat.bit_rate = mMediaInfo->bit_rate;
+        prepareStream(mediaInfo);
         if (mVideoState->video_stream_index >= 0) {
             int video_idx = mVideoState->video_stream_index;
             notifyListener(MSG_VIDEO_SIZE_CHANGED,
-                           metadata->track_info[video_idx].width,
-                           metadata->track_info[video_idx].height);
+                           mediaInfo->track_info[video_idx].width,
+                           mediaInfo->track_info[video_idx].height);
             notifyListener(MSG_SAR_CHANGED,
-                           metadata->track_info[video_idx].sar_num,
-                           metadata->track_info[video_idx].sar_den);
+                           mediaInfo->track_info[video_idx].sar_num,
+                           mediaInfo->track_info[video_idx].sar_den);
         }
         if (playerConfig->start_on_prepared) {
             performStart();
@@ -739,10 +739,10 @@ void PlayerKernel::preparedCallback(sp<MetaData> &metadata) {
     }
 }
 
-void PlayerKernel::prepareStream(sp<MetaData> &metadata) {
+void PlayerKernel::prepareStream(sp<MediaInfo> &mediaInfo) {
     int ret = RESULT_OK;
     PlayerConfig *playerConfig = mGeneralConfig->playerConfig->get();
-    if (bAbort || !metadata || !playerConfig)
+    if (bAbort || !mediaInfo || !playerConfig)
         return;
     if (mVideoState->audio_stream_index < 0 && mVideoState->video_stream_index < 0) {
         NEXT_LOGE(TAG, "No available stream!\n");
@@ -751,9 +751,9 @@ void PlayerKernel::prepareStream(sp<MetaData> &metadata) {
     }
 
     if (mVideoState->audio_stream_index >= 0 && !playerConfig->audio_disable && mAudioDecHandler) {
-        ret = mAudioDecHandler->prepare(metadata);
+        ret = mAudioDecHandler->prepare(mediaInfo);
         if (ret == RESULT_OK && mAudioRenderHandler) {
-            ret = mAudioRenderHandler->prepare(metadata);
+            ret = mAudioRenderHandler->prepare(mediaInfo);
             if (ret == RESULT_OK) {
                 mVideoState->av_sync_type = CLOCK_AUDIO;
                 NEXT_LOGI(TAG, "prepare audio stream success\n");
@@ -774,11 +774,11 @@ void PlayerKernel::prepareStream(sp<MetaData> &metadata) {
     }
 
     if (mVideoState->video_stream_index >= 0 && !playerConfig->video_disable && mVideoDecHandler) {
-        TrackInfo track_info = metadata->track_info[mVideoState->video_stream_index];
+        TrackInfo track_info = mediaInfo->track_info[mVideoState->video_stream_index];
         parseExtraData(track_info);
-        ret = mVideoDecHandler->init(metadata);
+        ret = mVideoDecHandler->init(mediaInfo);
         if (ret == RESULT_OK && mVideoRenderHandler) {
-            ret = mVideoRenderHandler->prepare(metadata);
+            ret = mVideoRenderHandler->prepare(mediaInfo);
             if (ret == RESULT_OK) {
                 if (mVideoState->av_sync_type != CLOCK_AUDIO) {
                     mVideoState->av_sync_type = CLOCK_VIDEO;

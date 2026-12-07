@@ -29,7 +29,7 @@ VideoDecodeHandler::VideoDecodeHandler(sp<MediaParseHandler> &mediaParser,
 
 VideoDecodeHandler::~VideoDecodeHandler() {
     mBuffer.reset();
-    mMetaData.reset();
+    mMediaInfo.reset();
     mPendingPkt.reset();
     mFrameQueue.reset();
     mVideoDecoder.reset();
@@ -38,14 +38,14 @@ VideoDecodeHandler::~VideoDecodeHandler() {
 #endif
 }
 
-int VideoDecodeHandler::init(sp<MetaData> &metadata) {
+int VideoDecodeHandler::init(sp<MediaInfo> &mediaInfo) {
     int ret = RESULT_OK;
     size_t queueSize = VIDEO_PICTURE_QUEUE_SIZE_DEFAULT;
-    mMetaData = metadata;
+    mMediaInfo = mediaInfo;
     PlayerConfig *playerConfig = mGeneralConfig->playerConfig->get();
-    if (mMetaData && mMetaData->video_index >= 0) {
-        mWidth  = mMetaData->track_info[mMetaData->video_index].width;
-        mHeight = mMetaData->track_info[mMetaData->video_index].height;
+    if (mMediaInfo && mMediaInfo->video_index >= 0) {
+        mWidth  = mMediaInfo->track_info[mMediaInfo->video_index].width;
+        mHeight = mMediaInfo->track_info[mMediaInfo->video_index].height;
     }
     mFrameQueue = std::make_shared<FrameQueue>(queueSize);
     if (!mFrameQueue) {
@@ -69,13 +69,13 @@ int VideoDecodeHandler::init(sp<MetaData> &metadata) {
 }
 
 int VideoDecodeHandler::initInternal() {
-    if (!mMetaData) {
+    if (!mMediaInfo) {
         NEXT_LOGE(TAG, "initInternal, null metadata\n");
         return ERROR_PLAYER_INIT_FAIL;
     }
 
     std::string codecType;
-    int codecId                = mMetaData->track_info[mMetaData->video_index].codec_id;
+    int codecId                = mMediaInfo->track_info[mMediaInfo->video_index].codec_id;
     VideoCodecType type        = VideoCodecType::DECODE_TYPE_UNKNOWN;
     std::string codecName      = avcodec_get_name((AVCodecID) codecId);
     PlayerConfig *playerConfig = mGeneralConfig->playerConfig->get();
@@ -130,8 +130,8 @@ int VideoDecodeHandler::initInternal() {
         resetDecoderFormat();
     }
 
-    if (mMetaData->track_info[mMetaData->video_index].pixel_fmt != AV_PIX_FMT_NONE) {
-        mPlayerLink->stat.pixel_format = mMetaData->track_info[mMetaData->video_index].pixel_fmt;
+    if (mMediaInfo->track_info[mMediaInfo->video_index].pixel_fmt != AV_PIX_FMT_NONE) {
+        mPlayerLink->stat.pixel_format = mMediaInfo->track_info[mMediaInfo->video_index].pixel_fmt;
     }
 
     mPlayerLink->video_codec_name = codecName;
@@ -190,7 +190,7 @@ int VideoDecodeHandler::onDecodedFrame(std::unique_ptr<MixedBuffer> decodedFrame
         return ERROR_OTHER_OOM;
     }
 
-    auto trackInfo = mMetaData->track_info[mMetaData->video_index];
+    auto trackInfo = mMediaInfo->track_info[mMediaInfo->video_index];
     AVRational tb = (AVRational) {trackInfo.time_base_num, trackInfo.time_base_den};
     buffer->width   = meta->width;
     buffer->height  = meta->height;
@@ -438,11 +438,11 @@ int VideoDecodeHandler::resetDecoderFormat() {
         return ERROR_DECODE_VIDEO_OPEN;
     }
 
-    if (!mMetaData) {
+    if (!mMediaInfo) {
         return ERROR_PLAYER_TRY_AGAIN;
     }
 
-    mVideoDecoder->setVideoFormat(mMetaData.get());
+    mVideoDecoder->setVideoFormat(mMediaInfo.get());
     return ret;
 }
 
@@ -489,7 +489,7 @@ void VideoDecodeHandler::executeTask() {
         notifyListener(MSG_ROTATION_CHANGED, 0);
     } else {
         notifyListener(MSG_ROTATION_CHANGED,
-                       mMetaData->track_info[mMetaData->video_index].rotation);
+                       mMediaInfo->track_info[mMediaInfo->video_index].rotation);
     }
     while (!bAbort) {
 #if defined(__ANDROID__)

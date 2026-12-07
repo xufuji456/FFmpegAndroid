@@ -45,13 +45,13 @@ public:
 
     virtual ~VideoDecoder();
 
-    virtual int init(const MetaData *metadata) = 0;
+    virtual int init(const MediaInfo *mediaInfo) = 0;
 
     virtual int decode(const AVPacket *pkt) = 0;
 
     void setDecodeCallback(VideoDecodeCallback *callback);
 
-    virtual int setVideoFormat(const MetaData *metadata) = 0;
+    virtual int setVideoFormat(const MediaInfo *mediaInfo) = 0;
 
     virtual int flush() = 0;
 

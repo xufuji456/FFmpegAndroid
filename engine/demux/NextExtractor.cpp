@@ -50,7 +50,7 @@ static int getRotationRound(AVStream *st) {
 }
 
 int NextExtractor::open(const std::string &url, FFmpegOption &opt,
-                      std::shared_ptr<MetaData> &metadata) {
+                      std::shared_ptr<MediaInfo> &metadata) {
     int ret = 0;
     int streamCount = 0;
     if (!mFormatCtx || url.empty() || metadata == nullptr) {
