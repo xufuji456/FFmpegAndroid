@@ -96,6 +96,7 @@ int PlayerKernel::init() {
 void PlayerKernel::setDataSource(const std::string &url) {
     std::unique_lock<std::mutex> lock(mLock);
     mUrl = url;
+    mVideoState->play_url = mUrl;
 }
 
 int PlayerKernel::prepareAsync() {

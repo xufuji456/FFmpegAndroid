@@ -124,8 +124,7 @@ int32_t NextPlayer::setDataSource(const std::string& url) {
         return ERROR_PLAYER_STATE;
     }
     lock.unlock();
-    handlerURL(url);
-    mPlayer->setDataSource(mUrl);
+    mPlayer->setDataSource(url);
     lock.lock();
     changeState(MP_STATE_INITIALIZED);
     return RESULT_OK;
@@ -473,14 +472,4 @@ bool NextPlayer::isPlaybackState() {
         return false;
     }
     return true;
-}
-
-void NextPlayer::handlerURL(const std::string &url) {
-    if (mUrl.empty()) {
-        mUrl = url;
-    }
-
-    if (mPlayer->mVideoState->play_url.empty()) {
-        mPlayer->mVideoState->play_url = mUrl;
-    }
 }

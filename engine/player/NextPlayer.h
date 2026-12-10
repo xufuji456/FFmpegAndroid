@@ -115,11 +115,8 @@ private:
 
     bool isPlaybackState();
 
-    void handlerURL(const std::string &url);
-
 private:
 
-    std::string mUrl;
     std::mutex mLock;
     MsgCallback mMsgCb;
     std::thread mMsgThread;
