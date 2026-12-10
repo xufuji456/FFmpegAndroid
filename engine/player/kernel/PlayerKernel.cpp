@@ -847,3 +847,13 @@ UIView *CRedCore::initWithFrame(int type, CGRect cgrect) {
   return mVideoRenderHandler->initWithFrame(type, cgrect);
 }
 #endif
+
+std::vector<TrackInfo> PlayerKernel::getTrackList() {
+    std::vector<TrackInfo> tracks;
+    sp<MediaInfo> mediaInfo = mMediaInfo;
+    if (!mediaInfo) {
+        return tracks;
+    }
+    tracks = mediaInfo->track_info;
+    return tracks;
+}

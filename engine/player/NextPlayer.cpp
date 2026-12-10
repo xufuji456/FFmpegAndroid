@@ -473,3 +473,7 @@ bool NextPlayer::isPlaybackState() {
     }
     return true;
 }
+
+std::vector<TrackInfo> NextPlayer::getTrackList() {
+    return mPlayer->getTrackList();
+}

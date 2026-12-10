@@ -173,6 +173,12 @@ public class NextPlayer extends BasePlayer {
     }
 
     @Override
+    public TrackInfo[] getTrackList() {
+        TrackInfo[] tracks = _getTrackList();
+        return tracks != null ? tracks : new TrackInfo[0];
+    }
+
+    @Override
     public float getVideoFrameRate() {
         return _getVideoFileFps();
     }
@@ -446,6 +452,8 @@ public class NextPlayer extends BasePlayer {
     private native String _getVideoCodecInfo();
 
     private native float _getVideoFileFps();
+
+    private native TrackInfo[] _getTrackList();
 
     private native boolean _playing();
 

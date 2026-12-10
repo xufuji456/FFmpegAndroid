@@ -143,6 +143,11 @@ int NextExtractor::open(const std::string &url, FFmpegOption &opt,
             }
         }
 
+        AVDictionaryEntry *lang = av_dict_get(st->metadata, "language", nullptr, 0);
+        if (lang && lang->value) {
+            info.language = lang->value;
+        }
+
         metadata->track_info.push_back(info);
     }
 

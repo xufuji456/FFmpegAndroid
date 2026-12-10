@@ -118,6 +118,11 @@ public interface IPlayer {
 
     boolean isPlaying();
 
+    /**
+     * All tracks info, available after prepared.
+     */
+    TrackInfo[] getTrackList();
+
     int getPlayerState();
 
     long getSeekCostTime();

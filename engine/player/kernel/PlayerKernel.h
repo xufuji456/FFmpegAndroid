@@ -88,6 +88,8 @@ public:
 
     void notifyListener(int what, int arg1 = 0, int arg2 = 0, void *obj = nullptr, int len = 0);
 
+    std::vector<TrackInfo> getTrackList();
+
 private:
     int configInternal();
 

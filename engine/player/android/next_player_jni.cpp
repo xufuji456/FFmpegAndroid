@@ -26,6 +26,7 @@ extern "C" {
 #define TAG "NextPlayerJNI"
 #define JNI_CLASS_RSPLAYER_INTERFACE                                           \
   "com/frank/next/player/NextPlayer"
+#define JNI_CLASS_TRACK_INFO "com/frank/next/player/TrackInfo"
 
 #define JNI_CHECK_RET_VOID(condition, msg)                                     \
 do {                                                                           \
@@ -53,6 +54,56 @@ struct fields_t {
     jmethodID native_log;
 };
 static fields_t g_fields;
+
+struct track_fields_t {
+    jclass clazz;
+    jmethodID constructor;
+    jfieldID track_type;
+    jfieldID stream_index;
+    jfieldID codec_name;
+    jfieldID bit_rate;
+    jfieldID width;
+    jfieldID height;
+    jfieldID rotation;
+    jfieldID frame_rate;
+    jfieldID channels;
+    jfieldID sample_rate;
+    jfieldID language;
+};
+static track_fields_t g_track_fields{};
+
+static bool initTrackInfoFields(JNIEnv *env) {
+    jclass clazz = env->FindClass(JNI_CLASS_TRACK_INFO);
+    if (!clazz) {
+        env->ExceptionClear();
+        NEXT_LOGE(TAG, "FindClass %s failed\n", JNI_CLASS_TRACK_INFO);
+        return false;
+    }
+    g_track_fields.clazz = static_cast<jclass>(env->NewGlobalRef(clazz));
+    env->DeleteLocalRef(clazz);
+
+    auto &f = g_track_fields;
+    f.constructor   = env->GetMethodID(f.clazz, "<init>", "()V");
+    f.track_type    = env->GetFieldID(f.clazz, "trackType", "I");
+    f.stream_index  = env->GetFieldID(f.clazz, "streamIndex", "I");
+    f.codec_name    = env->GetFieldID(f.clazz, "codecName", "Ljava/lang/String;");
+    f.bit_rate      = env->GetFieldID(f.clazz, "bitRate", "J");
+    f.width         = env->GetFieldID(f.clazz, "width", "I");
+    f.height        = env->GetFieldID(f.clazz, "height", "I");
+    f.rotation      = env->GetFieldID(f.clazz, "rotation", "I");
+    f.frame_rate    = env->GetFieldID(f.clazz, "frameRate", "I");
+    f.channels      = env->GetFieldID(f.clazz, "channels", "I");
+    f.sample_rate   = env->GetFieldID(f.clazz, "sampleRate", "I");
+    f.language      = env->GetFieldID(f.clazz, "language", "Ljava/lang/String;");
+    if (env->ExceptionCheck() || !f.constructor) {
+        env->ExceptionClear();
+        NEXT_LOGE(TAG, "init fields of TrackInfo failed\n");
+        env->DeleteGlobalRef(f.clazz);
+        f.clazz = nullptr;
+        return false;
+    }
+    return true;
+}
 
 static int injectCallback(void *opaque, int what, void *data) { return 0; }
 
@@ -620,6 +671,56 @@ static jlong nativeGetOptionLong(JNIEnv *env, jobject thiz, int option) {
     return mp->getOption(option, 0L);
 }
 
+static jobjectArray nativeGetTrackList(JNIEnv *env, jobject thiz) {
+    if (!g_track_fields.clazz) {
+        NEXT_LOGE(TAG, "getTrackInfo: TrackInfo class not found\n");
+        return nullptr;
+    }
+    sp<NextPlayer> mp = getPlayer(env, thiz);
+    JNI_CHECK_RET(mp, "getTrackInfo: player is nullptr", nullptr);
+
+    std::vector<TrackInfo> tracks = mp->getTrackList();
+    auto &f = g_track_fields;
+    jobjectArray array = env->NewObjectArray(static_cast<jsize>(tracks.size()), f.clazz, nullptr);
+    if (!array) {
+        return nullptr;
+    }
+
+    for (size_t i = 0; i < tracks.size(); i++) {
+        const TrackInfo &track = tracks[i];
+        jobject obj = env->NewObject(f.clazz, f.constructor);
+        if (!obj) {
+            env->ExceptionClear();
+            break;
+        }
+        env->SetIntField(obj, f.track_type, track.stream_type);
+        env->SetIntField(obj, f.stream_index, track.stream_index);
+        env->SetLongField(obj, f.bit_rate, static_cast<jlong>(track.bit_rate));
+        env->SetIntField(obj, f.width, track.width);
+        env->SetIntField(obj, f.height, track.height);
+        env->SetIntField(obj, f.rotation, track.rotation);
+        env->SetIntField(obj, f.frame_rate, track.frame_rate);
+        env->SetIntField(obj, f.channels, track.channels);
+        env->SetIntField(obj, f.sample_rate, track.sample_rate);
+
+        const char *codecName = avcodec_get_name(static_cast<AVCodecID>(track.codec_id));
+        if (codecName) {
+            jstring jName = env->NewStringUTF(codecName);
+            env->SetObjectField(obj, f.codec_name, jName);
+            env->DeleteLocalRef(jName);
+        }
+        if (!track.language.empty()) {
+            jstring jLang = env->NewStringUTF(track.language.c_str());
+            env->SetObjectField(obj, f.language, jLang);
+            env->DeleteLocalRef(jLang);
+        }
+
+        env->SetObjectArrayElement(array, static_cast<jsize>(i), obj);
+        env->DeleteLocalRef(obj);
+    }
+    return array;
+}
+
 static JNINativeMethod g_methods[] = {
         {"native_init",                    "()V", reinterpret_cast<void *>(nativeInit)},
         {"native_setup",                   "(Ljava/lang/Object;)V", reinterpret_cast<void *>(nativeSetup)},
@@ -645,7 +746,8 @@ static JNINativeMethod g_methods[] = {
         {"_getVideoFileFps",               "()F", reinterpret_cast<void *>(nativeGetFrameRate)},
         {"_setHeaders",                    "(Ljava/lang/String;)V", reinterpret_cast<void *>(nativeSetHeaders)},
         {"_setSpeed",                      "(F)V", reinterpret_cast<void *>(nativeSetSpeed)},
-        {"_getOptionLong",                 "(I)J", reinterpret_cast<void *>(nativeGetOptionLong)}};
+        {"_getOptionLong",                 "(I)J", reinterpret_cast<void *>(nativeGetOptionLong)},
+        {"_getTrackList",                  "()[Lcom/frank/next/player/TrackInfo;", reinterpret_cast<void *>(nativeGetTrackList)}};
 
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *jvm, void *reserved) {
     JNIEnv *env;
@@ -662,6 +764,8 @@ extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *jvm, void *reserved) {
         return JNI_ERR;
     }
 
+    initTrackInfoFields(env);
+
     globalInit();
     globalSetInjectCallback(injectCallback);
 
@@ -676,6 +780,10 @@ extern "C" JNIEXPORT void JNI_OnUnload(JavaVM *jvm, void *reserved) {
 
     globalUninit();
     env->DeleteGlobalRef(g_fields.clazz);
+    if (g_track_fields.clazz) {
+        env->DeleteGlobalRef(g_track_fields.clazz);
+        g_track_fields.clazz = nullptr;
+    }
 }
 
 #endif

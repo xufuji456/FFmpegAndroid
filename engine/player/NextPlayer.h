@@ -104,6 +104,8 @@ public:
 
     int32_t recycleMessage(sp<AVMessage> &msg);
 
+    std::vector<TrackInfo> getTrackList();
+
 private:
     NextPlayer() = default;
 
