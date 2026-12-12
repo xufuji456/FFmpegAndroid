@@ -38,7 +38,9 @@ class PlayerPresenter {
     private lateinit var textPosition:      TextView
     private lateinit var textDuration:      TextView
     private lateinit var progressSeekBar:   SeekBar
-    private lateinit var switchDirection:   ImageView
+    private lateinit var switchSpeed:       TextView
+    private lateinit var switchSubtitle:    TextView
+    private lateinit var switchResolution:  TextView
     private lateinit var playPauseButton:   ImageView
     private lateinit var videoPlayerView:   PlayerView
     private lateinit var videoTopLayout:    RelativeLayout
@@ -61,8 +63,6 @@ class PlayerPresenter {
     interface OnPresenterListener {
 
         fun onNextUrl(): String
-
-        fun onSwitchOrientation()
 
     }
 
@@ -93,15 +93,23 @@ class PlayerPresenter {
         textDuration      = view.findViewById(R.id.tv_player_duration)
         videoTopLayout    = view.findViewById(R.id.layout_player_top)
         playPauseButton   = view.findViewById(R.id.img_player_pause)
-        switchDirection   = view.findViewById(R.id.img_screen_switch)
+        switchSpeed       = view.findViewById(R.id.txt_speed)
+        switchSubtitle    = view.findViewById(R.id.txt_subtitle_track)
+        switchResolution  = view.findViewById(R.id.txt_video_track)
         videoPlayerView   = view.findViewById(R.id.view_player_controller)
         videoBottomLayout = view.findViewById(R.id.layout_player_bottom)
 
         backView.setOnClickListener {
             mContext.finish()
         }
-        switchDirection.setOnClickListener {
-            mListener.onSwitchOrientation()
+        switchSpeed.setOnClickListener {
+
+        }
+        switchSubtitle.setOnClickListener {
+
+        }
+        switchResolution.setOnClickListener {
+
         }
         playPauseButton.setOnClickListener {
             if (videoPlayerView.isPlaying()) {

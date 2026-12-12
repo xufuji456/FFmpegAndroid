@@ -75,6 +75,9 @@
     <string name="sound">Sound</string>
     <string name="sound_on">Sound on</string>
     <string name="sound_off">Sound off</string>
+    <string name="video_track">720P</string>
+    <string name="subtitle_track">cc</string>
+    <string name="play_rate">rate</string>
 
     <string name="video_sketch">sketch</string>
     <string name="video_hue">hue</string>

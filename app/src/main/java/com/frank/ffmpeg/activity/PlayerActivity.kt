@@ -15,7 +15,6 @@ import com.frank.ffmpeg.presenter.PlayerPresenter
  */
 class PlayerActivity : AppCompatActivity() {
 
-    private var isPortrait = true
     private var mPlayIndex = 0
     private var mPlayUrls  = arrayListOf<String>()
 
@@ -34,18 +33,14 @@ class PlayerActivity : AppCompatActivity() {
             override fun onNextUrl(): String {
                 return getNextUrl()
             }
-
-            override fun onSwitchOrientation() {
-                switchOrientation()
-            }
         })
     }
 
     private fun initData() {
         // mp4: multi subtitle
-//        mPlayUrls.add("https://tv-vdo.reelshortllc.com/vod-00e28a/sv/5cbedb60-1a20711d97b/5cbedb60-1a20711d97b.mp4")
+        mPlayUrls.add("https://tv-vdo.reelshortllc.com/vod-00e28a/sv/5cbedb60-1a20711d97b/5cbedb60-1a20711d97b.mp4")
         // m3u8: multi subtitle, multi stream
-//        mPlayUrls.add("https://v-mps.crazymaplestudios.com/vtt-m3u8/305970930234953728/59277c0f18d7ca0ae0261603b78c94e6/h264/h264_7mz6xoe8.m3u8")
+        mPlayUrls.add("https://v-mps.crazymaplestudios.com/vtt-m3u8/305970930234953728/59277c0f18d7ca0ae0261603b78c94e6/h264/h264_7mz6xoe8.m3u8")
         mPlayUrls.add("https://d2rkgq4wjjlyz5.cloudfront.net/e07cd0562d1271ef80032680f9ea0102/h265-ordinary-ld.m3u8")
         mPlayUrls.add("https://sf1-cdn-tos.huoshanstatic.com/obj/media-fe/xgplayer_doc_video/mp4/xgplayer-demo-360p.mp4")
     }
@@ -53,13 +48,11 @@ class PlayerActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            isPortrait = false
             window.setFlags(
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
             mPlayerPresenter?.getPlayerView()?.requestLayout()
         } else if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
-            isPortrait = true
             val attrs = window.attributes
             attrs.flags = attrs.flags and WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS.inv()
             window.attributes = attrs
@@ -93,15 +86,6 @@ class PlayerActivity : AppCompatActivity() {
 
         val index = mPlayIndex % mPlayUrls.size
         return mPlayUrls[index]
-    }
-
-    // switch orientation
-    private fun switchOrientation() {
-        requestedOrientation = if (isPortrait) {
-            ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        }
     }
 
 }
