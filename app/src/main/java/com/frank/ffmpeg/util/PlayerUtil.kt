@@ -74,11 +74,10 @@ object PlayerUtil {
         } else {
             "Unknown"
         }
-        val url = player.playUrl
         val debugInfoName =
-            "video_codec\n" + "audio_codec\n" + "resolution\n" + "fps\n" + "bitrate\n" + "v_cache\n" + "a_cache\n" + "seek_time\n" + "surface\n" + "url"
+            "video_codec\n" + "audio_codec\n" + "resolution\n" + "fps\n" + "bitrate\n" + "v_cache\n" + "a_cache\n" + "seek_time\n" + "surface\n"
         val debugInfoValue =
-            "${videoCodec}\n" + "${audioCodec}\n" + "${resolution}\n" + "${fps}\n" + "${bitRate}\n" + "${vCache}\n" + "${aCache}\n" + "${seekTime}ms\n" + "${surfaceType}\n" + url
+            "${videoCodec}\n" + "${audioCodec}\n" + "${resolution}\n" + "${fps}\n" + "${bitRate}\n" + "${vCache}\n" + "${aCache}\n" + "${seekTime}ms\n" + "${surfaceType}\n"
         return Pair(debugInfoName, debugInfoValue)
     }
 }

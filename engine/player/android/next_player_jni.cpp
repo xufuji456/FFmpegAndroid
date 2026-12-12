@@ -630,22 +630,6 @@ static jstring getAudioCodecInfo(JNIEnv *env, jobject thiz) {
     return jcodec_info;
 }
 
-static jstring getPlayUrl(JNIEnv *env, jobject thiz) {
-    jstring jurl = nullptr;
-    int32_t ret = RESULT_OK;
-    std::string url;
-    sp<NextPlayer> mp = getPlayer(env, thiz);
-
-    JNI_CHECK_RET(mp, "getPlayUrl: player is nullptr", jurl);
-    ret = mp->getPlayUrl(url);
-    if (ret != RESULT_OK || url.empty())
-        return jurl;
-
-    jurl = env->NewStringUTF(url.c_str());
-
-    return jurl;
-}
-
 static jint nativeGetPlayerState(JNIEnv *env, jobject thiz) {
     int state = -1;
     sp<NextPlayer> mp = getPlayer(env, thiz);
@@ -738,7 +722,6 @@ static JNINativeMethod g_methods[] = {
         {"_reset",                         "()V", reinterpret_cast<void *>(nativeReset)},
         {"_getVideoCodecInfo",             "()Ljava/lang/String;", reinterpret_cast<void *>(getVideoCodecInfo)},
         {"_getAudioCodecInfo",             "()Ljava/lang/String;", reinterpret_cast<void *>(getAudioCodecInfo)},
-        {"_getPlayUrl",                    "()Ljava/lang/String;", reinterpret_cast<void *>(getPlayUrl)},
         {"_getPlayerState",                "()I", reinterpret_cast<void *>(nativeGetPlayerState)},
         {"_setVolume",                     "(FF)V", reinterpret_cast<void *>(nativeSetVolume)},
         {"_setEnableMediaCodec",           "(Z)V", reinterpret_cast<void *>(nativeSetEnableMediaCodec)},

@@ -100,7 +100,6 @@ typedef struct AVStatistic {
 
 struct PlayerLink {
     AVStatistic stat;
-    std::string play_url;
     std::string video_codec_name;
     std::string video_codec_type;
     std::string audio_codec_name;

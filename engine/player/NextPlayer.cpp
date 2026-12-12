@@ -290,13 +290,6 @@ int32_t NextPlayer::getAudioCodecInfo(std::string &audioInfo) {
     return mPlayer->getAudioCodecInfo(audioInfo);
 }
 
-int32_t NextPlayer::getPlayUrl(std::string &url) {
-    if (!mPlayer->mVideoState->play_url.empty()) {
-        url = mPlayer->mVideoState->play_url;
-    }
-    return RESULT_OK;
-}
-
 int NextPlayer::getPlayerState() {
     std::lock_guard<std::mutex> lock(mLock);
     return static_cast<int>(mPlayerState);

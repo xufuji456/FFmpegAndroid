@@ -90,8 +90,6 @@ public interface IPlayer {
 
     long getDuration();
 
-    String getPlayUrl() throws IllegalStateException;
-
     int getVideoSarNum();
 
     int getVideoSarDen();

@@ -233,11 +233,6 @@ public class NextPlayer extends BasePlayer {
     }
 
     @Override
-    public String getPlayUrl() throws IllegalStateException {
-        return _getPlayUrl();
-    }
-
-    @Override
     public int getVideoSarNum() {
         return mVideoSarNum;
     }
@@ -466,8 +461,6 @@ public class NextPlayer extends BasePlayer {
     private native void _reset();
 
     private native void _setVolume(float leftVolume, float rightVolume);
-
-    private native String _getPlayUrl();
 
     private native void _setSpeed(float speed);
 

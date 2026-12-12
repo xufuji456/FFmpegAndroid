@@ -80,8 +80,6 @@ public:
 
     int32_t getAudioCodecInfo(std::string &audioInfo);
 
-    int32_t getPlayUrl(std::string &url);
-
     int getPlayerState();
 
 #if defined(__ANDROID__)
