@@ -2,6 +2,7 @@ package com.frank.ffmpeg.presenter
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -13,14 +14,15 @@ import android.widget.RelativeLayout
 import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
-import com.frank.next.player.IPlayer
+import androidx.core.view.isVisible
 import com.frank.ffmpeg.R
 import com.frank.ffmpeg.util.PlayerUtil
 import com.frank.ffmpeg.util.TimeUtil
 import com.frank.ffmpeg.view.PlayerView
+import com.frank.next.player.IPlayer
+import com.frank.next.player.TrackInfo
 import kotlin.math.max
 import kotlin.math.min
-import androidx.core.view.isVisible
 
 /**
  * Note: Presenter of player
@@ -40,6 +42,7 @@ class PlayerPresenter {
     private lateinit var progressSeekBar:   SeekBar
     private lateinit var switchSpeed:       TextView
     private lateinit var switchSubtitle:    TextView
+    private lateinit var subtitleView:      TextView
     private lateinit var switchResolution:  TextView
     private lateinit var playPauseButton:   ImageView
     private lateinit var videoPlayerView:   PlayerView
@@ -95,6 +98,7 @@ class PlayerPresenter {
         playPauseButton   = view.findViewById(R.id.img_player_pause)
         switchSpeed       = view.findViewById(R.id.txt_speed)
         switchSubtitle    = view.findViewById(R.id.txt_subtitle_track)
+        subtitleView      = view.findViewById(R.id.txt_subtitle)
         switchResolution  = view.findViewById(R.id.txt_video_track)
         videoPlayerView   = view.findViewById(R.id.view_player_controller)
         videoBottomLayout = view.findViewById(R.id.layout_player_bottom)
@@ -106,7 +110,7 @@ class PlayerPresenter {
 
         }
         switchSubtitle.setOnClickListener {
-
+            showSubtitleDialog()
         }
         switchResolution.setOnClickListener {
 
@@ -122,6 +126,48 @@ class PlayerPresenter {
         }
 
         registerPlayerListener()
+    }
+
+    private fun showSubtitleDialog() {
+        val player = videoPlayerView.getPlayer() ?: return
+        val tracks = player.trackList
+        val trackIdList = arrayListOf(-1)
+        val nameList    = arrayListOf(mContext.getString(R.string.subtitle_off))
+        for (trackInfo in tracks) {
+            if (trackInfo.trackType == TrackInfo.TRACK_TYPE_SUBTITLE) {
+                nameList.add(trackInfo.language)
+                trackIdList.add(trackInfo.streamIndex)
+            }
+        }
+        val selectedId = player.getSelectedTrack(TrackInfo.TRACK_TYPE_SUBTITLE)
+        val checkedItem = max(0, trackIdList.indexOf(selectedId))
+
+        AlertDialog.Builder(mContext)
+            .setTitle(R.string.subtitle_track)
+            .setSingleChoiceItems(nameList.toTypedArray(), checkedItem) { dialog, which ->
+                val streamIndex = trackIdList[which]
+                val ret = if (streamIndex < 0) {
+                    player.deselectTrack(selectedId)
+                } else {
+                    player.selectTrack(streamIndex)
+                }
+                Log.i(TAG, "switch subtitle to $streamIndex, ret=$ret")
+                if (streamIndex < 0) {
+                    updateSubtitle("")
+                }
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun updateSubtitle(text: String?) {
+        if (text.isNullOrEmpty()) {
+            subtitleView.text = ""
+            subtitleView.visibility = View.GONE
+        } else {
+            subtitleView.text = text
+            subtitleView.visibility = View.VISIBLE
+        }
     }
 
     private fun initVideoProgressView(view: View) {
@@ -204,6 +250,9 @@ class PlayerPresenter {
     private fun registerPlayerListener() {
         videoPlayerView.setOnPreparedListener { mp ->
             Log.i(TAG, "onPrepared, duration=" + mp.duration)
+        }
+        videoPlayerView.setOnSubtitleListener { text ->
+            updateSubtitle(text)
         }
         videoPlayerView.setOnVideoRenderStartListener { mp ->
             Log.i(TAG, "OnVideoRenderStart...")

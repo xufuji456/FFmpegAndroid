@@ -76,6 +76,7 @@
     <string name="sound_on">声音开</string>
     <string name="sound_off">声音关</string>
     <string name="video_track">720P</string>
+    <string name="subtitle_off">关闭</string>
     <string name="subtitle_track">字幕</string>
     <string name="play_rate">倍速</string>
 

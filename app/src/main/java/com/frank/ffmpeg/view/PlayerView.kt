@@ -70,6 +70,7 @@ class PlayerView : FrameLayout {
     private var mOnBufferingUpdateListener: IPlayer.OnBufferUpdateListener? = null
     private var mOnVideoSizeChangedListener: IPlayer.OnVideoSizeChangedListener? = null
     private var mOnVideoRenderStartListener: IPlayer.OnVideoRenderStartListener? = null
+    private var mOnSubtitleListener: IPlayer.OnSubtitleListener? = null
 
     constructor(context: Context) : super(context) {
         initVideoView(context)
@@ -191,6 +192,7 @@ class PlayerView : FrameLayout {
             mStudioPlayer!!.setOnInfoListener(mInfoListener)
             mStudioPlayer!!.setOnBufferingUpdateListener(mBufferingUpdateListener)
             mStudioPlayer!!.setOnSeekCompleteListener(mSeekCompleteListener)
+            mStudioPlayer!!.setOnSubtitleListener { text -> mOnSubtitleListener?.onSubtitleUpdate(text) }
             // set data source
             mStudioPlayer!!.dataSource = mUrl
             bindSurfaceHolder(mStudioPlayer, mSurfaceHolder)
@@ -323,6 +325,10 @@ class PlayerView : FrameLayout {
 
     fun setOnVideoRenderStartListener(videoRenderStartListener: IPlayer.OnVideoRenderStartListener) {
         mOnVideoRenderStartListener = videoRenderStartListener
+    }
+
+    fun setOnSubtitleListener(subtitleListener: IPlayer.OnSubtitleListener?) {
+        mOnSubtitleListener = subtitleListener
     }
 
     /******************************player control***********************************/
