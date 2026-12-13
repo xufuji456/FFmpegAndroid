@@ -21,7 +21,7 @@ AudioDecodeHandler::AudioDecodeHandler(sp<MediaParseHandler> &mediaParseHandler,
                                        const char *threadName)
         : BaseThread(threadName),
           mPlayerLink(pLink),
-          mRedSourceController(mediaParseHandler),
+          mMediaParseHandler(mediaParseHandler),
           mNotifyCb(std::move(notifyCb)) {}
 
 AudioDecodeHandler::~AudioDecodeHandler() {
@@ -156,14 +156,14 @@ int AudioDecodeHandler::performDecode(AVPacket *pkt) {
 }
 
 int AudioDecodeHandler::readPacketOrBuffering(std::unique_ptr<NextPacket> &pkt) {
-    if (!mRedSourceController)
+    if (!mMediaParseHandler)
         return ERROR_PARSE_NOT_INIT;
-    int ret = mRedSourceController->getPacket(pkt, AVMEDIA_TYPE_AUDIO, false);
+    int ret = mMediaParseHandler->getPacket(pkt, AVMEDIA_TYPE_AUDIO, false);
     if (ret == ERROR_PLAYER_TRY_AGAIN && !bEOF) {
         if (mPlayerLink->first_audio_rendered) {
-            mRedSourceController->toggleBuffering(true);
+            mMediaParseHandler->toggleBuffering(true);
         }
-        ret = mRedSourceController->getPacket(pkt, AVMEDIA_TYPE_AUDIO, true);
+        ret = mMediaParseHandler->getPacket(pkt, AVMEDIA_TYPE_AUDIO, true);
     }
     return ret;
 }

@@ -67,7 +67,7 @@ private:
     sp<MediaInfo> mMediaInfo;
     sp<PlayerLink> mPlayerLink;
     sp<GeneralConfig> mGeneralConfig;
-    sp<MediaParseHandler> mRedSourceController;
+    sp<MediaParseHandler> mMediaParseHandler;
 
     NotifyCallback mNotifyCb;
 };
