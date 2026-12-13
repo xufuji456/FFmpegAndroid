@@ -15,6 +15,7 @@ public abstract class BasePlayer implements IPlayer {
     private OnSeekCompleteListener     mOnSeekCompleteListener;
     private OnVideoSizeChangedListener mOnVideoSizeChangedListener;
     private OnVideoRenderStartListener mOnVideoRenderStartListener;
+    private OnSubtitleListener         mOnSubtitleListener;
 
     public BasePlayer() {
     }
@@ -60,6 +61,11 @@ public abstract class BasePlayer implements IPlayer {
     }
 
     @Override
+    public void setOnSubtitleListener(OnSubtitleListener listener) {
+        this.mOnSubtitleListener = listener;
+    }
+
+    @Override
     public void setOnPlayingListener(OnPlayingListener listener) {
 
     }
@@ -72,6 +78,7 @@ public abstract class BasePlayer implements IPlayer {
         this.mOnSeekCompleteListener     = null;
         this.mOnBufferUpdateListener     = null;
         this.mOnVideoSizeChangedListener = null;
+        this.mOnSubtitleListener         = null;
     }
 
     protected final void onPrepared() {
@@ -101,6 +108,12 @@ public abstract class BasePlayer implements IPlayer {
     protected void onError(int what, int extra) {
         if (this.mOnErrorListener != null) {
             this.mOnErrorListener.onError(what, extra);
+        }
+    }
+
+    protected void onSubtitleUpdate(String text) {
+        if (this.mOnSubtitleListener != null) {
+            this.mOnSubtitleListener.onSubtitleUpdate(text != null ? text : "");
         }
     }
 

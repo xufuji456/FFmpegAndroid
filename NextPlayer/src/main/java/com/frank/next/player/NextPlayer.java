@@ -173,6 +173,21 @@ public class NextPlayer extends BasePlayer {
     }
 
     @Override
+    public int selectTrack(int streamIndex) {
+        return _selectTrack(streamIndex, true);
+    }
+
+    @Override
+    public int deselectTrack(int streamIndex) {
+        return _selectTrack(streamIndex, false);
+    }
+
+    @Override
+    public int getSelectedTrack(int trackType) {
+        return _getSelectedTrack(trackType);
+    }
+
+    @Override
     public TrackInfo[] getTrackList() {
         TrackInfo[] tracks = _getTrackList();
         return tracks != null ? tracks : new TrackInfo[0];
@@ -363,6 +378,9 @@ public class NextPlayer extends BasePlayer {
                     player.mVideoSarNum = msg.arg1;
                     player.mVideoSarDen = msg.arg2;
                     break;
+                case MSG_SUBTITLE_UPDATE:
+                    player.onSubtitleUpdate((String) msg.obj);
+                    return;
                 case MSG_PLAY_STATE_CHANGED:
                     Log.i(TAG, "onPlayStateChanged, old=" + msg.arg1 + " new=" + msg.arg2);
                     break;
@@ -382,7 +400,7 @@ public class NextPlayer extends BasePlayer {
         }
 
         if (mp.mEventHandler != null) {
-            Message m = mp.mEventHandler.obtainMessage(what, arg1, arg2);
+            Message m = mp.mEventHandler.obtainMessage(what, arg1, arg2, obj);
             mp.mEventHandler.sendMessage(m);
         }
     }
@@ -449,6 +467,10 @@ public class NextPlayer extends BasePlayer {
     private native float _getVideoFileFps();
 
     private native TrackInfo[] _getTrackList();
+
+    private native int _selectTrack(int streamIndex, boolean select);
+
+    private native int _getSelectedTrack(int trackType);
 
     private native boolean _playing();
 

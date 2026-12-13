@@ -705,6 +705,18 @@ static jobjectArray nativeGetTrackList(JNIEnv *env, jobject thiz) {
     return array;
 }
 
+static jint nativeSelectTrack(JNIEnv *env, jobject thiz, jint streamIndex, jboolean select) {
+    sp<NextPlayer> mp = getPlayer(env, thiz);
+    JNI_CHECK_RET(mp, "selectTrack: player is nullptr", -1);
+    return mp->selectTrack(streamIndex, select == JNI_TRUE);
+}
+
+static jint nativeGetSelectedTrack(JNIEnv *env, jobject thiz, jint trackType) {
+    sp<NextPlayer> mp = getPlayer(env, thiz);
+    JNI_CHECK_RET(mp, "getSelectedTrack: player is nullptr", -1);
+    return mp->getSelectedTrack(trackType);
+}
+
 static JNINativeMethod g_methods[] = {
         {"native_init",                    "()V", reinterpret_cast<void *>(nativeInit)},
         {"native_setup",                   "(Ljava/lang/Object;)V", reinterpret_cast<void *>(nativeSetup)},
@@ -730,7 +742,9 @@ static JNINativeMethod g_methods[] = {
         {"_setHeaders",                    "(Ljava/lang/String;)V", reinterpret_cast<void *>(nativeSetHeaders)},
         {"_setSpeed",                      "(F)V", reinterpret_cast<void *>(nativeSetSpeed)},
         {"_getOptionLong",                 "(I)J", reinterpret_cast<void *>(nativeGetOptionLong)},
-        {"_getTrackList",                  "()[Lcom/frank/next/player/TrackInfo;", reinterpret_cast<void *>(nativeGetTrackList)}};
+        {"_getTrackList",                  "()[Lcom/frank/next/player/TrackInfo;", reinterpret_cast<void *>(nativeGetTrackList)},
+        {"_selectTrack",                   "(IZ)I", reinterpret_cast<void *>(nativeSelectTrack)},
+        {"_getSelectedTrack",              "(I)I", reinterpret_cast<void *>(nativeGetSelectedTrack)}};
 
 extern "C" JNIEXPORT jint JNI_OnLoad(JavaVM *jvm, void *reserved) {
     JNIEnv *env;

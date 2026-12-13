@@ -470,3 +470,11 @@ bool NextPlayer::isPlaybackState() {
 std::vector<TrackInfo> NextPlayer::getTrackList() {
     return mPlayer->getTrackList();
 }
+
+int32_t NextPlayer::selectTrack(int streamIndex, bool select) {
+    return mPlayer->selectTrack(streamIndex, select);
+}
+
+int32_t NextPlayer::getSelectedTrack(int trackType) {
+    return mPlayer->getSelectedTrack(trackType);
+}

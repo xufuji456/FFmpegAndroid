@@ -32,9 +32,8 @@ public interface IPlayer {
 
     int MSG_BUFFER_START       = 2000;
     int MSG_BUFFER_UPDATE      = 2001; // progress
-    int MSG_BUFFER_BYTE_UPDATE = 2002; // cached data in bytes
-    int MSG_BUFFER_TIME_UPDATE = 2003; // cached duration in ms
-    int MSG_BUFFER_END         = 2004;
+    int MSG_BUFFER_END         = 2002;
+    int MSG_SUBTITLE_UPDATE    = 2003;
 
     int MSG_SEEK_COMPLETED     = 3003;
     int MSG_PLAY_STATE_CHANGED = 3006;
@@ -121,6 +120,16 @@ public interface IPlayer {
      */
     TrackInfo[] getTrackList();
 
+    int selectTrack(int streamIndex);
+
+    int deselectTrack(int streamIndex);
+
+    /**
+     * @param trackType: video audio subtitle
+     * @return stream index of the selected track, -1 if none
+     */
+    int getSelectedTrack(int trackType);
+
     int getPlayerState();
 
     long getSeekCostTime();
@@ -147,6 +156,8 @@ public interface IPlayer {
     void setOnCompletionListener(OnCompleteListener listener);
 
     void setOnPlayingListener(OnPlayingListener listener);
+
+    void setOnSubtitleListener(OnSubtitleListener listener);
 
     interface OnPreparedListener {
         void onPrepared(IPlayer mp);
@@ -182,6 +193,10 @@ public interface IPlayer {
 
     interface OnPlayingListener {
         void onPlaying(boolean playing);
+    }
+
+    interface OnSubtitleListener {
+        void onSubtitleUpdate(String text);
     }
 
 }

@@ -104,6 +104,10 @@ public:
 
     std::vector<TrackInfo> getTrackList();
 
+    int32_t selectTrack(int streamIndex, bool select);
+
+    int32_t getSelectedTrack(int trackType);
+
 private:
     NextPlayer() = default;
 
