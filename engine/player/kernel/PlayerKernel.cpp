@@ -442,6 +442,9 @@ int PlayerKernel::performStop() {
     if (mParseHandler) {
         mParseHandler->stop();
     }
+    if (mSubtitleHandler) {
+        mSubtitleHandler->stop();
+    }
     return RESULT_OK;
 }
 
@@ -465,6 +468,9 @@ void PlayerKernel::release() {
     }
     if (mAudioRenderHandler) {
         mAudioRenderHandler->release();
+    }
+    if (mSubtitleHandler) {
+        mSubtitleHandler->release();
     }
     if (mFd >= 0) {
         close(static_cast<int>(mFd));
@@ -800,6 +806,29 @@ void PlayerKernel::prepareStream(sp<MediaInfo> &mediaInfo) {
         mVideoDecHandler.reset();
         mVideoRenderHandler.reset();
     }
+
+    bool hasSubtitle = false;
+    for (auto &track : mediaInfo->track_info) {
+        if (track.stream_type == AVMEDIA_TYPE_SUBTITLE) {
+            hasSubtitle = true;
+            break;
+        }
+    }
+    if (hasSubtitle) {
+        auto notifyCb = std::bind(
+                &PlayerKernel::notifyListener, this, std::placeholders::_1,
+                std::placeholders::_2, std::placeholders::_3, std::placeholders::_4,
+                std::placeholders::_5);
+        sp<SubtitleHandler> subtitleHandler =
+                std::make_shared<SubtitleHandler>(mVideoState, notifyCb, THREAD_SUBTITLE);
+        if (subtitleHandler->prepare(mediaInfo) == RESULT_OK) {
+            mediaInfo->subtitle_index = subtitleHandler->getSelectedTrack();
+            mSubtitleHandler = subtitleHandler;
+            mParseHandler->setSubtitleHandler(subtitleHandler);
+        } else {
+            NEXT_LOGW(TAG, "No supported subtitle stream\n");
+        }
+    }
     notifyListener(MSG_COMPONENT_OPEN);
 }
 
@@ -855,4 +884,53 @@ std::vector<TrackInfo> PlayerKernel::getTrackList() {
     }
     tracks = mediaInfo->track_info;
     return tracks;
+}
+
+int PlayerKernel::selectTrack(int streamIndex, bool select) {
+    sp<MediaInfo> mediaInfo = mMediaInfo;
+    if (!mediaInfo) {
+        return ERROR_PLAYER_NOT_INIT;
+    }
+    if (streamIndex < 0 || streamIndex >= static_cast<int>(mediaInfo->track_info.size())) {
+        if (!select && mSubtitleHandler) {
+            return mSubtitleHandler->selectTrack(-1);
+        }
+        return ERROR_PARSE_SWITCH_SUB;
+    }
+    if (mediaInfo->track_info[streamIndex].stream_type != AVMEDIA_TYPE_SUBTITLE) {
+        NEXT_LOGE(TAG, "selectTrack: only support subtitle, stream=%d\n", streamIndex);
+        return ERROR_PARSE_SWITCH_SUB;
+    }
+    if (!mSubtitleHandler) {
+        return ERROR_DECODE_SUB_NONE;
+    }
+    int ret;
+    if (select) {
+        ret = mSubtitleHandler->selectTrack(streamIndex);
+    } else if (mSubtitleHandler->getSelectedTrack() == streamIndex) {
+        ret = mSubtitleHandler->selectTrack(-1);
+    } else {
+        ret = RESULT_OK;
+    }
+    if (ret == RESULT_OK) {
+        mediaInfo->subtitle_index = mSubtitleHandler->getSelectedTrack();
+    }
+    return ret;
+}
+
+int PlayerKernel::getSelectedTrack(int trackType) {
+    sp<MediaInfo> mediaInfo = mMediaInfo;
+    if (!mediaInfo) {
+        return -1;
+    }
+    switch (trackType) {
+        case AVMEDIA_TYPE_VIDEO:
+            return mediaInfo->video_index;
+        case AVMEDIA_TYPE_AUDIO:
+            return mediaInfo->audio_index;
+        case AVMEDIA_TYPE_SUBTITLE:
+            return mSubtitleHandler ? mSubtitleHandler->getSelectedTrack() : -1;
+        default:
+            return -1;
+    }
 }

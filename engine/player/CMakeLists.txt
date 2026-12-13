@@ -54,6 +54,7 @@ set(SRC_LIST
         kernel/handler/VideoDecodeHandler.cpp
         kernel/handler/AudioRenderHandler.cpp
         kernel/handler/VideoRenderHandler.cpp
+        kernel/handler/SubtitleHandler.cpp
         NextPlayer.cpp
 )
 

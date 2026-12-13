@@ -11,6 +11,7 @@
 #include "common/NextPacketQueue.h"
 #include "common/NextPlayerDefine.h"
 #include "NextExtractor.h"
+#include "SubtitleHandler.h"
 
 
 using PrepareCallBack = std::function<void(sp<MediaInfo> &)>;
@@ -26,6 +27,8 @@ public:
     void setPrepareCb(PrepareCallBack callBack);
 
     void setConfig(const sp<GeneralConfig> &config);
+
+    void setSubtitleHandler(const sp<SubtitleHandler> &handler);
 
     int prepareAsync();
 
@@ -79,6 +82,7 @@ private:
     sp<PlayerLink> mPlayerLink;
     sp<NextExtractor> mExtractor;
     sp<GeneralConfig> mGeneralConfig;
+    sp<SubtitleHandler> mSubtitleHandler;
 
     std::string mUrl;
     std::mutex mLock;

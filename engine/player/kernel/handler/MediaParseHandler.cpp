@@ -41,6 +41,10 @@ void MediaParseHandler::setConfig(const sp<GeneralConfig> &config) {
     mGeneralConfig = config;
 }
 
+void MediaParseHandler::setSubtitleHandler(const sp<SubtitleHandler> &handler) {
+    mSubtitleHandler = handler;
+}
+
 int MediaParseHandler::setMediaInfo() {
     std::unique_lock<std::mutex> lock(mLock);
     for (auto & it : mMediaInfo->track_info) {
@@ -89,6 +93,9 @@ int MediaParseHandler::performFlush() {
         return RESULT_OK;
     for (auto & it : mPktQueueMap) {
         it.second->flush();
+    }
+    if (mSubtitleHandler) {
+        mSubtitleHandler->flush();
     }
     updateCacheStatistic();
     return RESULT_OK;
@@ -347,6 +354,10 @@ void MediaParseHandler::executeTask() {
             if (queue) {
                 queue->putPacket(flushPkt);
             }
+        } else if (mSubtitleHandler && pkt->stream_index >= 0 &&
+                   pkt->stream_index < static_cast<int>(mMediaInfo->track_info.size()) &&
+                   mMediaInfo->track_info[pkt->stream_index].stream_type == AVMEDIA_TYPE_SUBTITLE) {
+            mSubtitleHandler->putPacket(pkt);
         }
 
         updateCacheStatistic();

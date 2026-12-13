@@ -8,6 +8,7 @@
 #include "kernel/handler/AudioRenderHandler.h"
 #include "kernel/handler/VideoRenderHandler.h"
 #include "kernel/handler/MediaParseHandler.h"
+#include "kernel/handler/SubtitleHandler.h"
 #include "NextDictionary.h"
 #include "NextErrorCode.h"
 
@@ -90,6 +91,11 @@ public:
 
     std::vector<TrackInfo> getTrackList();
 
+    int selectTrack(int streamIndex, bool select);
+
+    // trackType: AVMediaType, return stream index, -1 if none
+    int getSelectedTrack(int trackType);
+
 private:
     int configInternal();
 
@@ -135,6 +141,7 @@ private:
     sp<MediaParseHandler>  mParseHandler;
     sp<VideoDecodeHandler> mVideoDecHandler;
     sp<AudioDecodeHandler> mAudioDecHandler;
+    sp<SubtitleHandler>    mSubtitleHandler;
     sp<VideoRenderHandler> mVideoRenderHandler;
     sp<AudioRenderHandler> mAudioRenderHandler;
 

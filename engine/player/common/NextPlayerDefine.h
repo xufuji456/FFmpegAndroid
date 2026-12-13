@@ -15,6 +15,7 @@
 #define THREAD_VIDEO_DECODE "VideoDecode"
 #define THREAD_AUDIO_DECODE "AudioDecode"
 #define THREAD_VIDEO_RENDER "VideoRender"
+#define THREAD_SUBTITLE     "Subtitle"
 #define THREAD_AUDIO_RENDER "AudioRender"
 
 // decoder type

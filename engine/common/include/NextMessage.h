@@ -36,16 +36,14 @@ enum PlayerMsg {
 
     MSG_BUFFER_START       = 2000, // arg1: 1=seek 2=network 3=decode
     MSG_BUFFER_UPDATE      = 2001, // arg1 = progress percent
-    MSG_BUFFER_BYTE_UPDATE = 2002, // arg1 = cached data in bytes
-    MSG_BUFFER_TIME_UPDATE = 2003, // arg1 = cached duration in ms
-    MSG_BUFFER_END         = 2004,
+    MSG_BUFFER_END         = 2002,
+    MSG_SUBTITLE_UPDATE    = 2003,
 
     MSG_VIDEO_SEEK_RENDER_START = 3000,
     MSG_AUDIO_SEEK_RENDER_START = 3001,
     MSG_SEEK_COMPLETE           = 3002, // arg1 = seek position
     MSG_ACCURATE_SEEK_COMPLETE  = 3003,
-    MSG_PLAY_STATE_CHANGED      = 3004,
-    MSG_SUBTITLE_UPDATE         = 3005
+    MSG_PLAY_STATE_CHANGED      = 3004
 
 };
 
