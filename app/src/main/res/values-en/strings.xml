@@ -32,8 +32,6 @@
 
     <string name="audio_handle">Audio handle</string>
     <string name="video_handle">Video handle</string>
-    <string name="video_live">RTMP living</string>
-
     <string name="media_play">Media play</string>
     <string name="media_probe">Probe media info</string>
     <string name="media_retrieve">Retrieve media info</string>
@@ -68,11 +66,6 @@
     <string name="video_gray">Gray video</string>
     <string name="video_stereo3d">stereo 3d</string>
 
-    <string name="swap">Swap</string>
-    <string name="start">Start</string>
-    <string name="stop">Stop</string>
-    <string name="mute">Mute</string>
-    <string name="sound">Sound</string>
     <string name="sound_on">Sound on</string>
     <string name="sound_off">Sound off</string>
     <string name="video_track">720P</string>

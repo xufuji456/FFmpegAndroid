@@ -41,9 +41,6 @@
         <activity android:name=".activity.AudioHandleActivity" />
         <activity android:name=".activity.VideoHandleActivity" />
         <activity
-            android:name=".activity.LiveActivity"
-            android:configChanges="orientation|screenSize" />
-        <activity
             android:name=".activity.FilterActivity"
             android:screenOrientation="landscape" />
         <activity android:name=".activity.VideoPreviewActivity" />

@@ -32,8 +32,6 @@
 
     <string name="audio_handle">音频处理</string>
     <string name="video_handle">视频处理</string>
-    <string name="video_live">rtmp直播</string>
-
     <string name="media_play">音视频播放</string>
     <string name="media_probe">probe信息</string>
     <string name="media_retrieve">retrieve信息</string>
@@ -68,11 +66,6 @@
     <string name="video_gray">黑白视频</string>
     <string name="video_stereo3d">3D视频</string>
 
-    <string name="swap">切换</string>
-    <string name="start">开始</string>
-    <string name="stop">停止</string>
-    <string name="mute">静音</string>
-    <string name="sound">声音</string>
     <string name="sound_on">声音开</string>
     <string name="sound_off">声音关</string>
     <string name="video_track">720P</string>

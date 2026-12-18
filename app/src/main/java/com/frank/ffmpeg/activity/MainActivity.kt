@@ -56,7 +56,6 @@ class MainActivity : BaseActivity() {
         val list = listOf(
                 getString(R.string.audio_handle),
                 getString(R.string.video_handle),
-                getString(R.string.video_live),
                 getString(R.string.video_filter),
                 getString(R.string.video_preview),
                 getString(R.string.media_probe),
@@ -85,19 +84,17 @@ class MainActivity : BaseActivity() {
             -> intent.setClass(this@MainActivity, AudioHandleActivity::class.java)
             1 //handle video
             -> intent.setClass(this@MainActivity, VideoHandleActivity::class.java)
-            2 //realtime living with rtmp stream
-            -> intent.setClass(this@MainActivity, LiveActivity::class.java)
-            3 //filter effect
+            2 //filter effect
             -> intent.setClass(this@MainActivity, FilterActivity::class.java)
-            4 //preview thumbnail
+            3 //preview thumbnail
             -> intent.setClass(this@MainActivity, VideoPreviewActivity::class.java)
-            5 //probe media format
+            4 //probe media format
             -> intent.setClass(this@MainActivity, ProbeFormatActivity::class.java)
-            6 //audio effect
+            5 //audio effect
             -> intent.setClass(this@MainActivity, AudioEffectActivity::class.java)
-            7 //camera filter
+            6 //camera filter
             -> intent.setClass(this@MainActivity, CameraFilterActivity::class.java)
-            8 //player
+            7 //player
             -> intent.setClass(this@MainActivity, PlayerActivity::class.java)
             else -> {
             }
