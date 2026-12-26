@@ -14,24 +14,25 @@ using namespace std::chrono;
 MediaClock::MediaClock()
         : mSerial(0),
           bPause(true),
-          mSpeed(1.0f) {
+          mSpeed(1.0),
+          mPts(0.0) {
     mLastUpdateTime = getCurrentTime();
-    mPtsDrift = 0 - mLastUpdateTime;
 }
 
 void MediaClock::setClock(double pts) {
     std::lock_guard<std::mutex> lock(mLock);
     double now = getCurrentTime();
-    mPtsDrift = pts - now;
+    mPts = pts;
     mLastUpdateTime = now;
+}
+
+double MediaClock::getClockLocked(double now) const {
+    return bPause ? mPts : mPts + (now - mLastUpdateTime) * mSpeed;
 }
 
 double MediaClock::getClock() {
     std::lock_guard<std::mutex> lock(mLock);
-    double now = getCurrentTime();
-    if (bPause)
-        now = mLastUpdateTime;
-    return mPtsDrift + now - (now - mLastUpdateTime) * (1.0f - mSpeed);
+    return getClockLocked(getCurrentTime());
 }
 
 void MediaClock::setClockSerial(int serial) {
@@ -46,15 +47,21 @@ int MediaClock::getClockSerial() {
 
 void MediaClock::setSpeed(double speed) {
     std::lock_guard<std::mutex> lock(mLock);
+    const double now = getCurrentTime();
+    mPts = getClockLocked(now);
+    mLastUpdateTime = now;
     mSpeed = speed;
 }
 
 void MediaClock::setPause(bool paused) {
     std::lock_guard<std::mutex> lock(mLock);
+    const double now = getCurrentTime();
+    mPts = getClockLocked(now);
+    mLastUpdateTime = now;
     bPause = paused;
 }
 
 double MediaClock::getCurrentTime() {
-    return static_cast<double>(duration_cast<milliseconds >(
-            system_clock::now().time_since_epoch()).count()) / 1000.0;
+    return static_cast<double>(duration_cast<duration<double>>(
+            steady_clock::now().time_since_epoch()).count());
 }

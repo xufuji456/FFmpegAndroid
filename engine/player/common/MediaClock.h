@@ -27,13 +27,14 @@ public:
 
 private:
     static double getCurrentTime();
+    double getClockLocked(double now) const;
 
 private:
     std::mutex mLock;
     int mSerial;
     bool bPause;
     double mSpeed;
-    double mPtsDrift;
+    double mPts;
     double mLastUpdateTime;
 
 };
