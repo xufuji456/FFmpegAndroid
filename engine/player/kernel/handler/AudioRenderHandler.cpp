@@ -7,8 +7,6 @@
 
 #include "AudioRenderHandler.h"
 
-#include <utility>
-
 #include "common/NextConfig.h"
 #include "NextMessage.h"
 
@@ -286,6 +284,11 @@ void AudioRenderHandler::getAudioData(char *data, int &len) {
         return;
     }
 
+    if (mAudioRender && mPlaybackRate > 0.0f) {
+        mAudioRender->setPlaybackRate(mPlaybackRate);
+        mPlaybackRate = 0.0f;
+    }
+
     if (bVolumeChanged) {
         bVolumeChanged = false;
         if (mAudioRender) {
@@ -393,8 +396,7 @@ void AudioRenderHandler::notifyListener(int what, int arg1, int arg2) {
 }
 
 void AudioRenderHandler::setPlaybackRate(const float rate) {
-    if (std::abs(rate - 0.0) > FLT_EPSILON &&
-        std::abs(mPlaybackRate - rate) > FLT_EPSILON) {
+    if (rate > 0.0f) {
         mPlaybackRate = rate;
     }
 }

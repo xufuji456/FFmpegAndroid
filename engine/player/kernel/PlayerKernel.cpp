@@ -529,7 +529,7 @@ int PlayerKernel::setConfig(int type, const std::string &name, int64_t value) {
 }
 
 void PlayerKernel::setPlaybackRate(float rate) {
-    if (std::abs(mVideoState->play_rate - rate) < FLT_EPSILON) {
+    if (rate <= 0.0f || mVideoState->play_rate == rate) {
         return;
     }
     if (mAudioRenderHandler) {
@@ -537,6 +537,7 @@ void PlayerKernel::setPlaybackRate(float rate) {
     }
     mVideoState->audio_clock->setSpeed(rate);
     mVideoState->video_clock->setSpeed(rate);
+    mVideoState->external_clock->setSpeed(rate);
     mVideoState->play_rate = rate;
 }
 
@@ -868,7 +869,7 @@ int PlayerKernel::setVideoSurface(ANativeWindow *surface) {
 #endif
 
 #if defined(__APPLE__)
-UIView *CRedCore::initWithFrame(int type, CGRect cgrect) {
+UIView *PlayerKernel::initWithFrame(int type, CGRect cgrect) {
   if (!mVideoRenderHandler) {
     return nullptr;
   }
