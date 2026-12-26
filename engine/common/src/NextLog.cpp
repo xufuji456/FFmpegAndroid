@@ -5,7 +5,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#if !defined(__APPLE__)
 #include <sys/syscall.h>
+#endif
 #include <sys/time.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -29,15 +31,15 @@ static void GetLocalTimeString(char *buf, int buf_size) {
 
 static char GetLogLevelChar(int lev) {
   switch (lev) {
-  case AV_LEVEL_INFO:
+  case LOG_LEVEL_INFO:
     return 'I';
-  case AV_LEVEL_DEBUG:
+  case LOG_LEVEL_DEBUG:
     return 'D';
-  case AV_LEVEL_WARN:
+  case LOG_LEVEL_WARN:
     return 'W';
-  case AV_LEVEL_ERROR:
+  case LOG_LEVEL_ERROR:
     return 'E';
-  case AV_LEVEL_FATAL:
+  case LOG_LEVEL_FATAL:
     return 'F';
   default:
     return ' ';
@@ -54,7 +56,7 @@ static void formatLog(int level, const char *tag, int id, char *input_buf,
 #if defined(__APPLE__)
     uint64_t atid;
     pthread_threadid_np(NULL, &atid);
-    char level = GetLogLevelChar(level);
+    char levelChar = GetLogLevelChar(level);
     char time_buf[TIME_BUF_SIZE] = {0};
     GetLocalTimeString(time_buf, TIME_BUF_SIZE);
 #elif defined(__HARMONY__)
@@ -64,7 +66,7 @@ static void formatLog(int level, const char *tag, int id, char *input_buf,
 #if defined(__APPLE__)
         snprintf(output_buf, out_buf_size,
                  "%s %d 0x%" PRIu64 " %c [%s]: [id @ %04d] %s", time_buf, pid, atid,
-                 level, tag, id, input_buf);
+                 levelChar, tag, id, input_buf);
 #elif defined(__HARMONY__)
         snprintf(output_buf, out_buf_size, "%d %d [%s]: [id @ %04d] %s", pid, tid, tag,
                  id, input_buf);
@@ -74,7 +76,7 @@ static void formatLog(int level, const char *tag, int id, char *input_buf,
     } else {
 #if defined(__APPLE__)
         snprintf(output_buf, out_buf_size, "%s %d 0x%" PRIu64 " %c [%s]: %s", time_buf,
-                 pid, atid, level, tag, input_buf);
+                 pid, atid, levelChar, tag, input_buf);
 #elif defined(__HARMONY__)
         snprintf(output_buf, out_buf_size, "%d %d [%s]: %s", pid, tid, tag, input_buf);
 #else
@@ -107,6 +109,9 @@ int logPrint(int level, const char *tag, const char *fmt, ...) {
         return 0;
     }
 
+#if defined(__APPLE__)
+    fprintf(stderr, "%s\n", output_buf);
+#endif
     return 0;
 }
 

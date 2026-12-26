@@ -1,6 +1,5 @@
 
 #include "NextPlayer.h"
-#include <android/log.h>
 
 #define TAG "NextPlayer"
 
@@ -333,8 +332,8 @@ int32_t NextPlayer::setVideoSurface(JNIEnv *env, jobject surface) {
 #endif
 
 #if defined(__APPLE__)
-UIView *RsPlayer::initWithFrame(int type, CGRect cgrect) {
-  Autolock lock(mLock);
+UIView *NextPlayer::initWithFrame(int type, CGRect cgrect) {
+  std::lock_guard<std::mutex> lock(mLock);
   return mPlayer->initWithFrame(type, cgrect);
 }
 #endif
