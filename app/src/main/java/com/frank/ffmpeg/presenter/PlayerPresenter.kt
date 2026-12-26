@@ -59,6 +59,7 @@ class PlayerPresenter {
     // scale
     private var scaleFactor    = 1.0f
     private var oldScaleFactor = 1.0f
+    private var currentSpeed   = 1.0f
 
     private lateinit var mContext:  Activity
     private lateinit var mListener: OnPresenterListener
@@ -107,7 +108,7 @@ class PlayerPresenter {
             mContext.finish()
         }
         switchSpeed.setOnClickListener {
-
+            showSpeedDialog()
         }
         switchSubtitle.setOnClickListener {
             showSubtitleDialog()
@@ -126,6 +127,27 @@ class PlayerPresenter {
         }
 
         registerPlayerListener()
+    }
+
+    private fun showSpeedDialog() {
+        val speedList = arrayListOf("0.25", "0.5", "1.0", "1.5", "2.0")
+        var checkedItem = 2
+        for (speed in speedList) {
+            if (speed.toFloat() == currentSpeed) {
+                checkedItem = speedList.indexOf(speed)
+                break
+            }
+        }
+
+        AlertDialog.Builder(mContext)
+            .setTitle(R.string.subtitle_track)
+            .setSingleChoiceItems(speedList.toTypedArray(), checkedItem) { dialog, which ->
+                val speed = speedList[which].toFloat()
+                videoPlayerView.setSpeed(speed)
+                currentSpeed = speed
+                dialog.dismiss()
+            }
+            .show()
     }
 
     private fun showSubtitleDialog() {
