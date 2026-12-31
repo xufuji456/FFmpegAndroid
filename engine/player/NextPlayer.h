@@ -13,6 +13,7 @@
 #include "kernel/PlayerKernel.h"
 #include "NextDefine.h"
 #include "NextErrorCode.h"
+#include "NextLog.h"
 #include "NextMessage.h"
 
 extern "C" {

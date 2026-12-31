@@ -1,4 +1,5 @@
 
+#include "NextLog.h"
 #include "PlayerKernel.h"
 
 #include <sys/socket.h>

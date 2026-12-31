@@ -236,7 +236,7 @@ int MediaCodecVideoDecoder::initMediaFormat(const MediaInfo *mediaInfo) {
     }
 
     uint8_t *extradata    = trackInfo.extra_data;
-    size_t extradata_size = trackInfo.extra_data_size;
+    int extradata_size    = trackInfo.extra_data_size;
 
     if (extradata_size < 7 || !extradata) {
         return ERROR_DECODE_INVALID;
@@ -247,8 +247,8 @@ int MediaCodecVideoDecoder::initMediaFormat(const MediaInfo *mediaInfo) {
     releaseMediaFormatDesc();
     mMediaFormat.reset(AMediaFormat_new());
 
-    size_t sps_pps_size  = 0;
-    size_t convert_size  = extradata_size + 20;
+    int sps_pps_size  = 0;
+    int convert_size  = extradata_size + 20;
     auto *convert_buffer =
             reinterpret_cast<uint8_t *>(calloc(1, convert_size));
     if (!convert_buffer) {
@@ -256,7 +256,7 @@ int MediaCodecVideoDecoder::initMediaFormat(const MediaInfo *mediaInfo) {
     }
 
     if (extradata[0] == 1 || extradata[1] == 1) { // avcc format
-        size_t nal_size = 0;
+        int nal_size = 0;
         if (mCodecId == AV_CODEC_ID_H264) {
             if (0 != convert_sps_pps(extradata, extradata_size,
                                      convert_buffer, convert_size,

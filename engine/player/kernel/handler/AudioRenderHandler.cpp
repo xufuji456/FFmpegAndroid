@@ -8,6 +8,7 @@
 #include "AudioRenderHandler.h"
 
 #include "common/NextConfig.h"
+#include "NextLog.h"
 #include "NextMessage.h"
 
 #define TAG "AuRenderHandler"
